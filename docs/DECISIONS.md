@@ -246,3 +246,44 @@ Results recorded under v1 templates have different template fingerprints and are
   - The web prompt now says the results are newer than the model's training. Before this, the 7B called a 2026 Super Bowl result "hypothetical".
 - **Trade-off.** Broader keywords will sometimes search when it was not needed: a few seconds, and a query sent to the search engines. Users who want to decide each time can use `manual`.
 - **Not measured.** Trigger precision and recall on a labelled set.
+
+## Output-cap experiment to keep prompts on the small model (pre-registered) — 2026-12-05 America/Toronto
+
+- **Why.** At the 0.90 target, the everyday router keeps no prompt on `qwen2.5:1.5b`. In the 2026-11-30 everyday labels (train and validation, 1,026 prompts), answers cut off by the CLI's 256-token cap pass far less often than answers that finished:
+
+  | Model | Finished | Cut off |
+  |---|---|---|
+  | `qwen2.5:1.5b` | 444/642 (0.69) | 161/384 (0.42) |
+  | `qwen2.5:7b` | 436/486 (0.90) | 298/540 (0.55) |
+
+  These are base rates only. No router was scored for this decision, but they do include validation labels. The test labels were not read.
+- **Hypothesis.** With a larger CLI output cap, and a router retrained on labels made under that cap, the 0.90 target keeps some everyday prompts on the small model.
+- **Cap: 1,024 tokens for both tiers.** It is chosen from a length-only pilot of cut-off **train** answers, regenerated with a 2,048-token limit and not graded (`docs/EXPERIMENTS.md`, 2026-12-05):
+  - **Small model (20 answers):** 12 finished within 512 tokens, 15 within 1,024, and 5 looped to the limit.
+  - **7B (10 answers):** 6 finished within 512 and 9 within 1,024.
+
+  At 512, a quarter of the answers that end on their own would still be cut off. The benchmark labels are kept as they are, because only 27 of about 4,000 benchmark answers reached their 512-token cap.
+- **Which answers are redone.** Greedy decoding with a fixed seed makes the cap only the point where generation stops. So an answer that finished under 256 tokens is reused, and only cut-off answers are redone: 451 small and 636 7B, in all splits. Settings are unchanged apart from `max_tokens`: Ollama 0.40.16 on this Mac, temperature 0, seed 0.
+- **Reuse gate (before any redo).** For each model, regenerate 30 seeded finished answers at 1,024 tokens (`make everyday-cap-recheck`). At least 27 of 30 must be byte-identical; otherwise stop and report, and do not relabel. The report keeps ids, flags and token counts, never answer text.
+- **Failed redos.** A prompt whose redo fails every retry is listed in the bundle and left out for both tiers, like `everyday:dolly:6696` in the first run.
+- **Grading.** The judge setup is the 2026-12-02 one:
+  - Same settings: Ollama 0.40.16 on Colab, the same `phi4:14b` digest, `num_ctx` 4096, the unchanged rubric (it states each answer's cap), and pass score 4.
+  - Only redone answers are graded.
+  - **Agreement gate:** before grading, the session re-grades the 60 earlier answers to the first 30 prompts. At least 54 pass/fail outcomes must agree with the earlier Colab grades, which the labels reuse.
+  - A grade whose judge input reached 4,000 tokens may have been truncated. It is dropped, and its prompt is left out.
+- **Labels.** Earlier Colab grades are kept for answers that finished under 256 tokens. Cut-off answers count only with their redo's grade. Test labels go to their own file and stay unread.
+- **Training.** Unchanged: the same DistilBERT grid, group-aware 5-fold out-of-fold AURC on train only, and temperatures and thresholds from train out-of-fold predictions. It trains on benchmark train plus the new everyday train labels.
+- **Evaluation.** Score validation once with `make everyday-cap-eval`. The current default (`success-router-everyday-20261130`) and the candidate are both scored on the new-cap everyday labels and the unchanged benchmark validation.
+- **Adoption rule (fixed now, before any redo or grade).** The candidate is the retrained router together with a 1,024-token CLI cap. It replaces the default only if all three hold at the 0.90 target on validation:
+  1. **Small share:** it keeps at least 10% of everyday prompts on the small model.
+  2. **Everyday accuracy:** its everyday kept accuracy is at least 0.85.
+  3. **Benchmark:** its benchmark mean AURC is no more than 0.010 worse than the current default's.
+
+  If it is adopted, `LAYA_GATEWAY_ROUTER_ARTIFACT` and `LAYA_GATEWAY_MAX_OUTPUT_TOKENS=1024` change in `config/laya.env.example` and `.env.laya`. Otherwise nothing changes, and the result is reported as is.
+- **Also reported, not gated:**
+  - small-tier kept accuracy, escalation share and the same-share random baseline, by source;
+  - median answer tokens and Mac seconds per tier for redone answers.
+- **Known costs if adopted:**
+  - **Latency:** a full 1,024-token 7B answer takes about 37 s on the M3 Pro at the measured 28 tokens/s. Answers stream, but the wait is real.
+  - **Small-model loops:** a looping small answer runs to the cap, about 10 s.
+  - **Context:** a long conversation reaches the 4,096-token context sooner, and web results get less room.

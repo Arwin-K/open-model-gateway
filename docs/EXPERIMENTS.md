@@ -444,3 +444,17 @@ Conditions from the logs:
 - During each throughput run, a Triton attention kernel compiled once mid-run. vLLM flags this as a latency spike, so the TTFT tails above include it.
 
 Limits: single run, no repeats, burst arrivals at a fixed concurrency of 16, synthetic random prompts, and no tuning. These are serving-speed measurements, not quality results. Evidence: `evidence/colab/vllm-t4-20261205T041550Z/` (summary, raw vLLM result JSONs, benchmark and server logs; zip SHA-256 in `SOURCE.txt`).
+
+## Output-cap pilot: answer length only — 2026-12-05 America/Toronto
+
+A length-only pilot sets the cap for the pre-registered output-cap experiment (`docs/DECISIONS.md`, 2026-12-05). It drew a seeded sample (seed 0) of **train** prompts whose 2026-11-30 answer hit the 256-token cap. The prompts were answered again on this Mac (Ollama 0.40.16, temperature 0, seed 0, max_tokens 2,048), and nothing was graded. Per-answer records (ids, token counts, finish reasons and times; no answer text) are in `evidence/everyday-cap-pilot-20261205.json`.
+
+| Model | Answers | Finished within 512 | Finished within 1,024 | Hit 2,048 (looping) | Median finished length | Throughput |
+|---|---|---|---|---|---|---|
+| `qwen2.5:1.5b` | 20 | 12 | 15 | 5 | 434 tokens (max 733) | 105 tokens/s |
+| `qwen2.5:7b` | 10 | 6 | 9 | 0 | 469 tokens (max 1,184) | 28 tokens/s |
+
+For comparison, 27 of about 4,000 benchmark answers reached the 512-token cap used in those runs.
+
+On this basis, redoing all 1,087 cut-off everyday answers at 1,024 tokens should take about 45 min for the small model and about 3.2 h for the 7B on the M3 Pro. Those are estimates from this pilot, not measurements of the full run.
+

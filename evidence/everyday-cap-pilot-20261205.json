@@ -1,0 +1,228 @@
+{
+ "run_id": "everyday-cap-pilot-20261205",
+ "purpose": "length-only pilot to choose the output cap; no grading",
+ "sample": "seeded (random.Random(0).sample) train prompts whose 2026-11-30 answer hit the 256-token cap; 20 small, 10 medium",
+ "settings": {
+  "ollama": "0.40.16",
+  "max_tokens": 2048,
+  "temperature": 0,
+  "seed": 0,
+  "endpoint": "/v1/chat/completions",
+  "models": {
+   "small": "qwen2.5:1.5b",
+   "medium": "qwen2.5:7b"
+  }
+ },
+ "answers": [
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:36df7484-a9b2-40bd-93e4-e7e56e8fc93f",
+   "tokens": 2048,
+   "finish": "length",
+   "seconds": 20.2
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:5e22b595-0ee7-4c0c-9c94-50d46d7d90ca",
+   "tokens": 497,
+   "finish": "stop",
+   "seconds": 4.5
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:10046",
+   "tokens": 405,
+   "finish": "stop",
+   "seconds": 3.7
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:6935",
+   "tokens": 342,
+   "finish": "stop",
+   "seconds": 3.1
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:b50a3b23-4864-409d-be37-72b92910fa37",
+   "tokens": 2048,
+   "finish": "length",
+   "seconds": 18.9
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:9801aa97-3b43-424b-824a-cac81fd70d22",
+   "tokens": 397,
+   "finish": "stop",
+   "seconds": 3.7
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:519557ea-fcad-451c-af3d-ad0e859059df",
+   "tokens": 505,
+   "finish": "stop",
+   "seconds": 4.7
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:9371",
+   "tokens": 406,
+   "finish": "stop",
+   "seconds": 3.8
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:9262211e-1ea9-4686-be81-5f63a8e7221b",
+   "tokens": 576,
+   "finish": "stop",
+   "seconds": 5.3
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:23eff4c1-1077-4ac3-91b6-e8b5c6bed52f",
+   "tokens": 2048,
+   "finish": "length",
+   "seconds": 19.2
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:e876bed4-bad1-468e-986a-c59f74ff89b5",
+   "tokens": 434,
+   "finish": "stop",
+   "seconds": 4.3
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:4926",
+   "tokens": 417,
+   "finish": "stop",
+   "seconds": 3.9
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:a9dc339b-b49c-42e0-bf32-4fde27098e88",
+   "tokens": 733,
+   "finish": "stop",
+   "seconds": 7.0
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:14376",
+   "tokens": 357,
+   "finish": "stop",
+   "seconds": 3.6
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:8782",
+   "tokens": 385,
+   "finish": "stop",
+   "seconds": 3.6
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:12325",
+   "tokens": 2048,
+   "finish": "length",
+   "seconds": 20.2
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:6616",
+   "tokens": 538,
+   "finish": "stop",
+   "seconds": 5.2
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:bd37c91b-3230-4aa6-ae20-eaccd06d20be",
+   "tokens": 452,
+   "finish": "stop",
+   "seconds": 4.2
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:oasst1:fa2a82cd-14f1-46e3-b05b-0df517714231",
+   "tokens": 2048,
+   "finish": "length",
+   "seconds": 19.8
+  },
+  {
+   "tier": "small",
+   "prompt_id": "everyday:dolly:14762",
+   "tokens": 463,
+   "finish": "stop",
+   "seconds": 4.5
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:oasst1:ed93f460-f32d-4b00-bc07-3d2645a73479",
+   "tokens": 676,
+   "finish": "stop",
+   "seconds": 27.6
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:dolly:714",
+   "tokens": 497,
+   "finish": "stop",
+   "seconds": 18.1
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:oasst1:b89748ec-f7ba-4efc-b3af-5b8ec8e7c9eb",
+   "tokens": 333,
+   "finish": "stop",
+   "seconds": 11.5
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:dolly:8748",
+   "tokens": 613,
+   "finish": "stop",
+   "seconds": 21.8
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:casual:small_talk:6:1",
+   "tokens": 288,
+   "finish": "stop",
+   "seconds": 9.9
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:dolly:3683",
+   "tokens": 342,
+   "finish": "stop",
+   "seconds": 12.1
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:oasst1:1da9252c-e2d4-4f4a-ace5-e098f4c23afb",
+   "tokens": 391,
+   "finish": "stop",
+   "seconds": 13.6
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:oasst1:1328c46c-7282-4b3b-8e83-981825dc8e69",
+   "tokens": 696,
+   "finish": "stop",
+   "seconds": 23.9
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:dolly:7819",
+   "tokens": 440,
+   "finish": "stop",
+   "seconds": 15.2
+  },
+  {
+   "tier": "medium",
+   "prompt_id": "everyday:oasst1:c4ea9e54-3fd5-4ab9-91c8-114da21cc285",
+   "tokens": 1184,
+   "finish": "stop",
+   "seconds": 40.7
+  }
+ ]
+}

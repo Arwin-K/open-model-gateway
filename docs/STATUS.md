@@ -535,3 +535,20 @@ At the user's request, two notebooks that no current workflow uses were deleted;
 
 Kept: `everyday_colab.ipynb` (router retraining), `vllm_t4_benchmark.ipynb` (source of the measured vLLM figures) and `day6_nvidia.ipynb`. The Day 6 notebook is the only implementation of the contracted, still-unrun vLLM optimization comparison. `notebooks/README.md` and `docs/DAY3_HANDOFF.md` were updated. Earlier entries in this file that name the removed notebooks are historical records and were left unchanged.
 
+## Output-cap experiment set up — 2026-12-05 America/Toronto
+
+The everyday router keeps no prompt on the small model, and answers cut off at the CLI's 256-token cap rarely pass. At the user's request, an experiment that redoes those answers at 1,024 tokens is pre-registered (`docs/DECISIONS.md`) and wired up (`docs/EVERYDAY_ROUTER_DATA.md`, "Output-cap experiment"). A length-only pilot chose the cap (`docs/EXPERIMENTS.md`).
+
+Built:
+- **`everyday_label.py`:**
+  - `recheck`: the reuse gate;
+  - `generate --redo-truncated`;
+  - `labels`: several grade files, required redos, and dropping judge inputs that fill the context;
+  - grade rows now record the answer cap, `num_ctx` and the judge's prompt tokens.
+- **`everyday_colab.py pack --cap-run`:** refuses without passed rechecks and a redo for every cut-off answer.
+- **`notebooks/everyday_colab.ipynb`:** in cap runs it gates against the earlier Colab grades, grades only redone answers and reuses earlier grades.
+- **Make targets:** `everyday-cap-recheck`, `everyday-cap-answers`, `everyday-cap-bundle`, `export-everyday-cap-router` and `everyday-cap-eval`.
+- **Checks:** `make verify` passed 276 tests (1 skipped), and the CI Ruff command passed.
+
+Not run yet: the reuse gate, the redo of the 1,087 answers, Colab grading, retraining and evaluation. No new label, router or result exists.
+
