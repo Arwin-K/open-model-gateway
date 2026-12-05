@@ -12,9 +12,19 @@ Everyday prompts have no exact answer key, so correctness comes from an LLM judg
             router trainer and exporter read them unchanged. Train/validation and test labels go to
             separate files; the test file is not read by any training or selection step.
 Every phase appends to its output and skips work already done, so an interrupted run resumes.
+
+Output-cap experiment (docs/DECISIONS.md, 2026-12-05): an answer that stopped on its own under the old
+cap is what the model also produces under a larger cap (greedy decoding; the cap only ends generation),
+so only answers that were cut off are redone:
+  recheck   regenerate a seeded sample of answers that finished under the old cap with the new cap and
+            check they come back identical (the pre-registered reuse gate). Writes ids and lengths only.
+  generate --redo-truncated OLD   answer only prompts whose OLD answer hit its cap.
+  labels --judgments OLD NEW --redo-truncated OLD_ANSWERS   later grade files replace earlier ones; an
+            answer that was cut off must have a replacement grade, or its prompt is left out.
 """
 import argparse
 import json
+import random
 import sys
 import time
 import urllib.request
@@ -91,15 +101,30 @@ def parse_judgment(content):
     return score, str(data.get('reason', ''))
 
 
+def truncated_answers(paths):
+    """{(prompt_id, tier): max_tokens} for ok answers that stopped because they hit their output cap."""
+    return {(a['prompt_id'], a['tier']): a['max_tokens'] for path in paths for a in read_jsonl(path)
+            if a.get('status') == 'ok' and a.get('finish_reason') == 'length'}
+
+
+def answer_payload(model, prompt, max_tokens):
+    return {'model': model, 'messages': [{'role': 'user', 'content': prompt}],
+            'max_tokens': max_tokens, 'temperature': 0, 'seed': 0, 'stream': False}
+
+
 def generate(args, manifest, post=post):
+    redo = getattr(args, 'redo_truncated', None)
+    if redo:
+        cut = truncated_answers([redo])
+        manifest = [r for r in manifest if (r['prompt_id'], args.tier) in cut]
     done = {r['prompt_id'] for r in read_jsonl(args.output) if r.get('status') == 'ok'}
     todo = [r for r in manifest if r['prompt_id'] not in done]
-    print(f'{args.tier} ({args.model}): {len(done)} done, {len(todo)} to go', flush=True)
+    print(f'{args.tier} ({args.model}): {len(done)} done, {len(todo)} to go'
+          + (f' (answers cut off in {redo.name})' if redo else ''), flush=True)
     started = time.perf_counter()
     with open_for_append(args.output) as stream:
         for n, item in enumerate(todo, 1):
-            payload = {'model': args.model, 'messages': [{'role': 'user', 'content': item['prompt']}],
-                       'max_tokens': args.max_tokens, 'temperature': 0, 'seed': 0, 'stream': False}
+            payload = answer_payload(args.model, item['prompt'], args.max_tokens)
             t0 = time.perf_counter()
             try:
                 out = post(f'{args.url}/v1/chat/completions', payload, args.timeout)
@@ -111,12 +136,45 @@ def generate(args, manifest, post=post):
                 rec = {'status': 'error', 'error': f'{type(exc).__name__}: {exc}'}
             rec.update(prompt_id=item['prompt_id'], split=item['split'], tier=args.tier, model=args.model,
                        max_tokens=args.max_tokens, temperature=0, seed=0, duration_s=round(time.perf_counter() - t0, 3))
+            if redo:
+                rec['redo_of'] = {'file': redo.name, 'max_tokens': cut[(item['prompt_id'], args.tier)]}
             stream.write(json.dumps(rec, sort_keys=True) + '\n')
             stream.flush()
             if n % 25 == 0 or n == len(todo):
                 rate = (time.perf_counter() - started) / n
                 print(f'{time.strftime("%H:%M:%S")} {args.tier} {n}/{len(todo)} {rate:.1f}s/prompt '
                       f'eta {rate * (len(todo) - n) / 60:.0f} min', flush=True)
+
+
+def recheck(args, manifest, post=post):
+    """Reuse gate: answers that finished under the old cap must come back identical under the new one."""
+    by_id = {r['prompt_id']: r for r in manifest}
+    old = [a for a in read_jsonl(args.answers) if a.get('status') == 'ok' and a.get('finish_reason') == 'stop'
+           and a['prompt_id'] in by_id and a['model'] == args.model]
+    if args.max_tokens <= max(a['max_tokens'] for a in old):
+        raise SystemExit('--max-tokens must exceed the cap the answers were made with')
+    sample = random.Random(args.seed).sample(sorted(old, key=lambda a: a['prompt_id']), min(args.sample, len(old)))
+    checked = []
+    for a in sample:
+        out = post(f'{args.url}/v1/chat/completions', answer_payload(args.model, by_id[a['prompt_id']]['prompt'],
+                                                                      args.max_tokens), args.timeout)
+        choice = out['choices'][0]
+        checked.append({'prompt_id': a['prompt_id'], 'identical': (choice['message'].get('content') or '') == a['answer'],
+                        'old_tokens': a.get('completion_tokens'),
+                        'new_tokens': (out.get('usage') or {}).get('completion_tokens'),
+                        'new_finish_reason': choice.get('finish_reason')})
+    identical = sum(c['identical'] for c in checked)
+    report = {'run_id': args.output.stem, 'tier': args.tier, 'model': args.model, 'answers': args.answers.name,
+              'old_max_tokens': sorted({a['max_tokens'] for a in old}), 'new_max_tokens': args.max_tokens,
+              'eligible': len(old), 'sampled': len(checked), 'seed': args.seed, 'identical': identical,
+              'gate': args.gate, 'passed': len(checked) == args.sample and identical >= args.gate,
+              'checked_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'answers_compared': checked}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open('x') as stream:
+        stream.write(json.dumps(report, indent=1) + '\n')
+    print(json.dumps({k: v for k, v in report.items() if k != 'answers_compared'}, indent=1))
+    if not report['passed']:
+        raise SystemExit(f'reuse gate failed: {identical}/{len(checked)} identical, {args.gate} required')
 
 
 def judge(args, manifest, post=post):
@@ -139,12 +197,13 @@ def judge(args, manifest, post=post):
         try:
             out = post(f'{args.url}/api/chat', payload, args.timeout)
             score, reason = parse_judgment(out['message']['content'])
-            rec = {'status': 'ok', 'score': score, 'reason': reason}
+            rec = {'status': 'ok', 'score': score, 'reason': reason,
+                   'judge_prompt_tokens': out.get('prompt_eval_count')}  # shows any overflow of num_ctx
         except Exception as exc:
             rec = {'status': 'error', 'error': f'{type(exc).__name__}: {exc}'}
         rec.update(prompt_id=a['prompt_id'], split=a['split'], tier=a['tier'], model=a['model'],
                    judge_model=args.judge_model, judge_prompt_version=PROMPT_VERSION, judge_workers=workers,
-                   duration_s=round(time.perf_counter() - t0, 3))
+                   answer_max_tokens=a['max_tokens'], num_ctx=args.num_ctx, duration_s=round(time.perf_counter() - t0, 3))
         if host:
             rec['judge_host'] = host
         return rec
@@ -170,11 +229,21 @@ def judge(args, manifest, post=post):
 
 
 def labels(args, manifest):
+    """Later --judgments files replace earlier grades for the same (prompt, tier). With --redo-truncated,
+    an answer that was cut off in those files counts only with a grade from a later file (its redo)."""
     by_id = {r['prompt_id']: r for r in manifest}
-    judged = {}
-    for r in read_jsonl(args.judgments):
-        if r.get('status') == 'ok' and r['prompt_id'] in by_id:
-            judged[(r['prompt_id'], r['tier'])] = r
+    paths = args.judgments if isinstance(args.judgments, list) else [args.judgments]
+    must_redo = set(truncated_answers(getattr(args, 'redo_truncated', None) or []))
+    judged, overflow = {}, set()
+    for n, path in enumerate(paths):
+        for r in read_jsonl(path):
+            key = (r['prompt_id'], r['tier'])
+            if r.get('status') == 'ok' and r['prompt_id'] in by_id and not (n == 0 and key in must_redo):
+                judged[key] = dict(r, judgments_file=Path(path).name)
+    for key, r in list(judged.items()):  # the judge input may have been truncated to fit num_ctx
+        if (r.get('judge_prompt_tokens') or 0) >= args.max_judge_prompt_tokens:
+            overflow.add(key)
+            del judged[key]
     complete = {pid for pid, tier in judged if all((pid, t) in judged for t in args.tiers)}
     counts = Counter()
     with Path(args.output).open('x') as main_stream, Path(args.test_output).open('x') as test_stream:
@@ -185,17 +254,21 @@ def labels(args, manifest):
                        'task': 'everyday', 'category': by_id[pid]['category'],
                        'outcome': 'correct' if j['score'] >= args.pass_score else 'incorrect',
                        'judge_score': j['score'], 'judge_model': j['judge_model'],
-                       'judge_prompt_version': j['judge_prompt_version'], 'pass_score': args.pass_score}
+                       'judge_prompt_version': j['judge_prompt_version'], 'pass_score': args.pass_score,
+                       'judgments_file': j['judgments_file']}
+                if j.get('answer_max_tokens'):
+                    rec['answer_max_tokens'] = j['answer_max_tokens']
                 (test_stream if rec['split'] == 'test' else main_stream).write(json.dumps(rec, sort_keys=True) + '\n')
                 counts[(rec['split'], tier, rec['outcome'])] += 1
     print(json.dumps({'prompts_labelled': len(complete), 'missing': len(by_id) - len(complete),
+                      'judge_input_too_long': sorted('/'.join(k) for k in overflow),
                       'counts': {'/'.join(k): v for k, v in sorted(counts.items())}}, indent=1))
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='phase', required=True)
-    for name in ('generate', 'judge', 'labels'):
+    for name in ('generate', 'recheck', 'judge', 'labels'):
         p = sub.add_parser(name)
         p.add_argument('--manifest', type=Path, required=True)
         p.add_argument('--limit', type=int, help='first N prompts only (pilot runs)')
@@ -207,6 +280,16 @@ def main(argv=None):
     g.add_argument('--tier', required=True)
     g.add_argument('--model', required=True)
     g.add_argument('--max-tokens', type=int, default=256)
+    g.add_argument('--redo-truncated', type=Path, metavar='OLD_ANSWERS',
+                   help='answer only the prompts whose answer in OLD_ANSWERS hit its output cap')
+    c = sub.choices['recheck']
+    c.add_argument('--answers', type=Path, required=True, help='answers made under the old cap')
+    c.add_argument('--tier', required=True)
+    c.add_argument('--model', required=True)
+    c.add_argument('--max-tokens', type=int, required=True, help='the new, larger cap')
+    c.add_argument('--sample', type=int, default=30)
+    c.add_argument('--seed', type=int, default=0)
+    c.add_argument('--gate', type=int, default=27, help='identical answers required (pre-registered: 27 of 30)')
     j = sub.choices['judge']
     j.add_argument('--answers', type=Path, nargs='+', required=True)
     j.add_argument('--judge-model', default='phi4:14b')
@@ -214,19 +297,28 @@ def main(argv=None):
     j.add_argument('--workers', type=int, default=1, help='concurrent grading requests (GPU hosts; default 1)')
     j.add_argument('--host', help='where the judge ran, recorded in every row (e.g. colab-a100)')
     lab = sub.choices['labels']
-    lab.add_argument('--judgments', type=Path, required=True)
+    lab.add_argument('--judgments', type=Path, nargs='+', required=True,
+                     help='grade files; a later file replaces an earlier grade for the same answer')
+    lab.add_argument('--redo-truncated', type=Path, nargs='+', metavar='OLD_ANSWERS',
+                     help='answers here that hit their cap need a grade from a later --judgments file')
     lab.add_argument('--tiers', nargs='+', default=['small', 'medium'])
     lab.add_argument('--pass-score', type=int, default=4)
+    lab.add_argument('--max-judge-prompt-tokens', type=int, default=4000,
+                     help='drop a grade whose judge input reached this many tokens (near num_ctx 4096)')
     lab.add_argument('--output', type=Path, required=True)
     lab.add_argument('--test-output', type=Path, required=True)
     args = parser.parse_args(argv)
     if getattr(args, 'workers', 1) < 1:
         parser.error('--workers must be at least 1')
-    for path in [getattr(args, 'output', None), getattr(args, 'test_output', None)]:
-        if path and not path.resolve().is_relative_to(Path('runs').resolve()):
-            parser.error('outputs hold model answers and must be under runs/ (git-ignored)')
+    if args.phase == 'recheck':  # ids, flags and token counts only, no answer text: it is evidence
+        if not args.output.resolve().is_relative_to(Path('evidence').resolve()):
+            parser.error('the recheck report must be written under evidence/')
+    else:
+        for path in [getattr(args, 'output', None), getattr(args, 'test_output', None)]:
+            if path and not path.resolve().is_relative_to(Path('runs').resolve()):
+                parser.error('outputs hold model answers and must be under runs/ (git-ignored)')
     manifest = read_jsonl(args.manifest)[:args.limit]
-    {'generate': generate, 'judge': judge, 'labels': labels}[args.phase](args, manifest)
+    {'generate': generate, 'recheck': recheck, 'judge': judge, 'labels': labels}[args.phase](args, manifest)
 
 
 if __name__ == '__main__':

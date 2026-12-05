@@ -8,6 +8,11 @@ with the judge and retrains the router; the Mac packages and evaluates the resul
            SHA-256 for every file and the Mac's Ollama version and model digests. Refuses unless every
            manifest prompt has an answer from both tiers, apart from prompts named in --allow-unanswered
            (each must really be unanswered; its last error is recorded and the labels step skips it).
+           With --cap-run (output-cap experiment, docs/DECISIONS.md 2026-12-05) the bundle instead
+           carries the redone answers of that run, which must cover every answer that hit the old cap,
+           plus the old answers and their Colab grades: unchanged answers keep those grades, and the
+           notebook re-grades 60 of them as its agreement gate. Refuses unless both reuse rechecks
+           (evidence/everyday-cap-recheck-<tier>-<cap run>.json) passed.
   results  Colab: zip the files the notebook produced (runs/ and evidence/ only) the same way.
   unpack   Mac: verify every hash, then write files under runs/ and evidence/. Never overwrites a
            different file; an identical file is skipped.
@@ -84,6 +89,11 @@ def answer_gaps(manifest, answer_rows):
     return gaps
 
 
+def cut_off(rows):
+    """Prompt ids whose ok answer stopped at its output cap."""
+    return {r['prompt_id'] for r in rows if r.get('status') == 'ok' and r.get('finish_reason') == 'length'}
+
+
 def git(*args):
     return subprocess.run(['git', *args], check=True, capture_output=True).stdout
 
@@ -97,26 +107,48 @@ def ollama_facts(url):
 
 
 def pack(args):
-    run = args.everyday_run
+    run, cap_run = args.everyday_run, args.cap_run
     manifest_path = Path(f'runs/everyday-manifest-{run}.jsonl')
-    answers = {tier: Path(f'runs/everyday-answers-{tier}-{run}.jsonl') for tier in TIER_MODELS}
+    base_answers = {tier: Path(f'runs/everyday-answers-{tier}-{run}.jsonl') for tier in TIER_MODELS}
+    answers = ({tier: Path(f'runs/everyday-answers-{tier}-{cap_run}.jsonl') for tier in TIER_MODELS}
+               if cap_run else base_answers)
     manifest = read_jsonl(manifest_path)
-    rows = {tier: read_jsonl(path) for tier, path in answers.items()}
-    gaps = answer_gaps(manifest, rows)
+    rows = {tier: read_jsonl(path) if path.exists() else [] for tier, path in answers.items()}
+    cap_meta = {}
+    if cap_run:
+        rechecks = {tier: Path(f'evidence/everyday-cap-recheck-{tier}-{cap_run}.json') for tier in TIER_MODELS}
+        failed = [t for t, path in rechecks.items() if not (path.exists() and json.loads(path.read_text())['passed'])]
+        if failed:
+            raise SystemExit(f'run `make everyday-cap-recheck` first; no passed reuse recheck for {failed}')
+        caps = {r['max_tokens'] for rs in rows.values() for r in rs if r.get('status') == 'ok'}
+        if len(caps) != 1:
+            raise SystemExit(f'redone answers must share one cap; found {sorted(caps)}')
+        redo = {tier: cut_off(read_jsonl(path)) for tier, path in base_answers.items()}
+        manifest_for_gaps = {tier: [r for r in manifest if r['prompt_id'] in redo[tier]] for tier in TIER_MODELS}
+        gaps = {tier: answer_gaps(manifest_for_gaps[tier], {tier: rows[tier]})[tier] for tier in TIER_MODELS}
+        recheck = {t: json.loads(p.read_text()) for t, p in rechecks.items()}
+        cap_meta = {'manifest_run': run, 'answer_max_tokens': caps.pop(), 'base_answers': [p.as_posix() for p in base_answers.values()],
+                    'base_judgments': args.base_judgments.as_posix(), 'redo_counts': {t: len(ids) for t, ids in redo.items()},
+                    'recheck': {t: {k: r[k] for k in ('sampled', 'identical', 'gate', 'passed', 'old_max_tokens')}
+                                for t, r in recheck.items()}}
+    else:
+        gaps = answer_gaps(manifest, rows)
     missing = {pid for ids in gaps.values() for pid in ids}
     allowed = set(args.allow_unanswered)
     if missing - allowed:
-        raise SystemExit('answers incomplete; finish `make everyday-answers` first: '
+        raise SystemExit(f'answers incomplete; finish `make {"everyday-cap-answers" if cap_run else "everyday-answers"}` first: '
                          + ', '.join(f'{tier} missing {len(ids)}' for tier, ids in gaps.items()))
     if allowed - missing:
         raise SystemExit(f'--allow-unanswered lists prompts that do have answers: {sorted(allowed - missing)}')
-    unanswered = {tier: {pid: next(r.get('error') for r in reversed(rows[tier]) if r['prompt_id'] == pid)
+    unanswered = {tier: {pid: next((r.get('error') for r in reversed(rows[tier]) if r['prompt_id'] == pid), None)
                          for pid in ids} for tier, ids in gaps.items() if ids}
     if git('status', '--porcelain', '--', *SCRIPTS).strip():
         raise SystemExit('commit the scripts first: the bundle carries the committed versions')
     files = {name: git('show', f'HEAD:{name}') for name in SCRIPTS}
     data = [manifest_path, *answers.values(), Path('runs/day2-manifest.jsonl'), *args.train_results]
-    if args.mac_judgments.exists():
+    if cap_run:
+        data += [*base_answers.values(), args.base_judgments]
+    elif args.mac_judgments.exists():
         data.append(args.mac_judgments)
     for path in data:
         files[path.as_posix()] = path.read_bytes()
@@ -125,13 +157,14 @@ def pack(args):
     missing = [m for m in needed if m not in digests]
     if missing:
         raise SystemExit(f'Ollama on this Mac lacks {missing}; the bundle records the digests Colab must match')
-    meta = {'kind': BUNDLE_KIND, 'everyday_run': run, 'git_revision': git('rev-parse', 'HEAD').decode().strip(),
+    meta = {'kind': BUNDLE_KIND, 'everyday_run': cap_run or run, 'git_revision': git('rev-parse', 'HEAD').decode().strip(),
             'created_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
             'mac_ollama_version': version, 'model_digests': {m: digests[m] for m in needed},
             'judge_model': args.judge_model, 'tier_models': TIER_MODELS,
             'train_results': [p.as_posix() for p in args.train_results],
-            'mac_judgments': args.mac_judgments.as_posix() if args.mac_judgments.exists() else None,
-            'prompts': len(manifest), 'unanswered': unanswered}
+            'mac_judgments': args.mac_judgments.as_posix() if not cap_run and args.mac_judgments.exists() else None,
+            'answers': [p.as_posix() for p in answers.values()],
+            'prompts': len(manifest), 'unanswered': unanswered, **cap_meta}
     write_zip(args.output, files, meta)
     print(json.dumps({k: v for k, v in meta.items() if k != 'train_results'}, indent=1))
     print(f'wrote {args.output} ({args.output.stat().st_size / 1e6:.1f} MB)')
@@ -180,6 +213,9 @@ def main(argv=None):
     p.add_argument('--train-results', type=Path, nargs='+', required=True)
     p.add_argument('--mac-judgments', type=Path, default=None)
     p.add_argument('--judge-model', default='phi4:14b')
+    p.add_argument('--cap-run', help='output-cap experiment run whose redone answers to pack')
+    p.add_argument('--base-judgments', type=Path, default=None,
+                   help='Colab grades of the --everyday-run answers (default runs/everyday-judgments-colab-<run>.jsonl)')
     p.add_argument('--ollama-url', default='http://127.0.0.1:11434')
     p.add_argument('--allow-unanswered', nargs='*', default=[], metavar='PROMPT_ID',
                    help='prompts that fail every retry (recorded in the bundle; labels skip them)')
@@ -194,6 +230,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == 'pack':
         args.mac_judgments = args.mac_judgments or Path(f'runs/everyday-judgments-{args.everyday_run}.jsonl')
+        args.base_judgments = args.base_judgments or Path(f'runs/everyday-judgments-colab-{args.everyday_run}.jsonl')
         if not args.output.resolve().is_relative_to(Path('runs').resolve()):
             parser.error('the bundle holds model answers and must be written under runs/ (git-ignored)')
     {'pack': pack, 'results': results, 'unpack': unpack}[args.command](args)

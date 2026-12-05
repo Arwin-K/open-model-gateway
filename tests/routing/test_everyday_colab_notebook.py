@@ -34,3 +34,14 @@ def test_notebook_keeps_its_safeguards():
     # Test-split labels go to their own file; the server this notebook started is stopped.
     assert "'--test-output', TEST_LABELS" in text
     assert 'server.terminate()' in text
+
+
+def test_cap_runs_gate_against_the_reused_grades_and_redo_cut_off_answers():
+    text = '\n'.join(src for _, src in sources())
+    # An output-cap bundle names the earlier Colab grades; the gate re-grades old answers against them.
+    assert "BASE_JUDGMENTS = index.get('base_judgments')" in text
+    assert "'--answers', *index['base_answers']" in text and "'--limit', '30'" in text
+    assert text.index('stream(gate_cmd)') < text.index("assert agreement['passed_gate']") < text.index('stream(JUDGE_CMD)')
+    # Labels: earlier grades first, the redone grades replace them, cut-off answers must be redone.
+    assert "'--judgments', *reuse[0], JUDGMENTS, *reuse[1]" in text
+    assert "['--redo-truncated', *index['base_answers']]" in text

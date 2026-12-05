@@ -69,6 +69,32 @@ make everyday-router-eval      # validation once, against the pre-registered ado
 
 To cover more of the traffic you actually see, add groups to `data/everyday_casual_v1.json` (or a new version of it) and rerun. Answers and grades already in place are kept.
 
+## Output-cap experiment: getting prompts kept on the small model
+
+The 256-token CLI cap cut off 451 small and 636 7B everyday answers, and cut-off answers rarely passed. The experiment redoes only those answers with a 1,024-token cap, re-grades them on Colab and retrains. The pre-registration, including the adoption rule, is in `docs/DECISIONS.md` (2026-12-05).
+
+On the Mac:
+
+```bash
+make everyday-cap-recheck      # ~5 min: reuse gate, 30 finished answers per model must come back identical (27 needed)
+make everyday-cap-answers      # ~4-5 h awake, resumable: redo every cut-off answer at 1,024 tokens
+make everyday-cap-bundle       # runs/everyday-colab-bundle-cap1024-20261205.zip
+```
+
+If a prompt fails every retry in `everyday-cap-answers` (for example Ollama's repeat limit), the bundle step names it. Pass it as `make everyday-cap-bundle CAP_UNANSWERED=<prompt id>`; that prompt is then left out of the labels.
+
+On Colab: put the bundle in `MyDrive/everyday-colab/`, open `notebooks/everyday_colab.ipynb` on a GPU runtime, check that `RUN = 'cap1024-20261205'`, and choose **Run all**. The notebook re-grades 60 earlier answers as its agreement gate, grades the roughly 1,100 redone answers, builds labels that keep the earlier grades for answers that were not cut off, retrains, and downloads a results zip. On a T4 this takes about 1.5–2 h.
+
+Back on the Mac:
+
+```bash
+make everyday-colab-import RESULTS=~/Downloads/everyday-colab-results-cap1024-20261205-<time>.zip
+make export-everyday-cap-router
+make everyday-cap-eval         # validation once, against the pre-registered rule
+```
+
+Adopting the result is a separate step, taken only if the rule passes: point `LAYA_GATEWAY_ROUTER_ARTIFACT` at the new router and set `LAYA_GATEWAY_MAX_OUTPUT_TOKENS=1024`.
+
 ## Results
 
 The first labelled run (`everyday-colab-20261130`) graded all 2,411 answers on a Colab T4. Colab and Mac judges agreed on pass/fail for 57 of 60 pilot answers.

@@ -7,6 +7,7 @@ PYTHON ?= .venv/bin/python
 	setup-distilbert fetch-distilbert distilbert-success \
 	fetch-everyday everyday-manifest everyday-answers everyday-label distilbert-everyday export-everyday-router \
 	everyday-colab-bundle everyday-colab-import everyday-router-eval \
+	everyday-cap-recheck everyday-cap-answers everyday-cap-bundle export-everyday-cap-router everyday-cap-eval \
 	web-setup web-up web-down
 
 # Install the locked, offline test environment without optional model stacks.
@@ -195,6 +196,47 @@ everyday-colab-bundle:
 everyday-colab-import:
 	@test -n "$(RESULTS)" || { echo "Usage: make everyday-colab-import RESULTS=<downloaded results zip>"; exit 2; }
 	$(PYTHON) scripts/everyday_colab.py unpack '$(RESULTS)'
+
+# Output-cap experiment (pre-registered, docs/DECISIONS.md 2026-12-05): the 256-token cap cut off 451 small
+# and 636 7B everyday answers. Redo only those with a $(CAP)-token cap, re-grade them on Colab, retrain.
+# Order: everyday-cap-recheck -> everyday-cap-answers -> everyday-cap-bundle -> Colab notebook ->
+# everyday-colab-import -> export-everyday-cap-router -> everyday-cap-eval.
+CAP ?= 1024
+CAP_RUN ?= cap$(CAP)-20261205
+CAP_LABELS ?= runs/everyday-labels-$(CAP_RUN).jsonl
+CAP_UNANSWERED ?=
+
+# Reuse gate: answers that finished under 256 must come back identical at $(CAP) (27 of 30 per model).
+everyday-cap-recheck:
+	$(LABEL) recheck --manifest $(EVERYDAY_MANIFEST) --answers runs/everyday-answers-small-$(EVERYDAY_RUN).jsonl \
+		--tier small --model qwen2.5:1.5b --max-tokens $(CAP) --output evidence/everyday-cap-recheck-small-$(CAP_RUN).json
+	$(LABEL) recheck --manifest $(EVERYDAY_MANIFEST) --answers runs/everyday-answers-medium-$(EVERYDAY_RUN).jsonl \
+		--tier medium --model qwen2.5:7b --max-tokens $(CAP) --output evidence/everyday-cap-recheck-medium-$(CAP_RUN).json
+
+# Mac, resumable; about 4-5 h awake, mostly the 7B (pilot: about 28 tokens/s).
+everyday-cap-answers:
+	caffeinate -i sh -c '$(LABEL) generate --manifest $(EVERYDAY_MANIFEST) --tier small --model qwen2.5:1.5b \
+		--max-tokens $(CAP) --redo-truncated runs/everyday-answers-small-$(EVERYDAY_RUN).jsonl \
+		--output runs/everyday-answers-small-$(CAP_RUN).jsonl && \
+	$(LABEL) generate --manifest $(EVERYDAY_MANIFEST) --tier medium --model qwen2.5:7b \
+		--max-tokens $(CAP) --redo-truncated runs/everyday-answers-medium-$(EVERYDAY_RUN).jsonl \
+		--output runs/everyday-answers-medium-$(CAP_RUN).jsonl'
+
+everyday-cap-bundle:
+	$(PYTHON) scripts/everyday_colab.py pack --everyday-run $(EVERYDAY_RUN) --cap-run $(CAP_RUN) \
+		--judge-model $(EVERYDAY_JUDGE) $(if $(CAP_UNANSWERED),--allow-unanswered $(CAP_UNANSWERED)) \
+		--train-results $(TRAIN_RESULTS) --output runs/everyday-colab-bundle-$(CAP_RUN).zip
+
+export-everyday-cap-router:
+	$(MAKE) export-router TRAIN_RESULTS="$(TRAIN_RESULTS) $(CAP_LABELS)" RUN=everyday-$(CAP_RUN)
+
+# Validation once: the current default router vs the retrained one, both on the new-cap labels.
+everyday-cap-eval:
+	HF_HUB_OFFLINE=1 .venv-laya/bin/python scripts/everyday_router_eval.py \
+		--manifests runs/day2-manifest.jsonl $(EVERYDAY_MANIFEST) \
+		--validation-results $(VALIDATION_RESULTS) $(CAP_LABELS) \
+		--router current=runs/success-router-everyday-$(EVERYDAY_RUN) capped=runs/success-router-everyday-$(CAP_RUN) \
+		--output evidence/everyday-cap-router-eval-$(CAP_RUN).json
 
 # ---------------------------------------------------------------------------
 # Optional web access: a local SearXNG metasearch instance on 127.0.0.1:8888 (docs/ROUTER.md, "Web access").

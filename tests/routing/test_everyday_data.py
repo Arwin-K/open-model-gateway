@@ -171,7 +171,7 @@ def test_labels_apply_pass_score_and_keep_test_separate(tmp_path):
             dict(common, prompt_id='everyday:dolly:1', split='test', tier='medium', model='m', score=5),
             dict(common, prompt_id='everyday:oasst1:x', split='validation', tier='small', model='s', score=5)]
     judgments.write_text('\n'.join(json.dumps(r) for r in rows))
-    args = Namespace(judgments=judgments, tiers=['small', 'medium'], pass_score=4,
+    args = Namespace(judgments=judgments, tiers=['small', 'medium'], pass_score=4, max_judge_prompt_tokens=4000,
                      output=tmp_path / 'labels.jsonl', test_output=tmp_path / 'labels-test.jsonl')
     lab.labels(args, MANIFEST)
     main = lab.read_jsonl(args.output)
@@ -202,3 +202,94 @@ def test_append_after_interruption_starts_on_a_clean_line(tmp_path):
     with lab.open_for_append(path) as stream:
         stream.write('{"prompt_id": "c"}\n')
     assert lab.read_jsonl(path) == [{'prompt_id': 'a'}, {'prompt_id': 'c'}]
+
+
+def answer_row(pid, tier, finish, text='A', max_tokens=256, split='train'):
+    return {'status': 'ok', 'prompt_id': pid, 'split': split, 'tier': tier, 'model': f'm-{tier}', 'answer': text,
+            'finish_reason': finish, 'max_tokens': max_tokens, 'completion_tokens': 3}
+
+
+def test_generate_redoes_only_answers_that_hit_the_cap(tmp_path):
+    old = tmp_path / 'old.jsonl'
+    old.write_text('\n'.join(json.dumps(r) for r in [
+        answer_row('everyday:casual:a', 'small', 'stop'), answer_row('everyday:dolly:1', 'small', 'length'),
+        answer_row('everyday:dolly:1', 'medium', 'length')]))
+    sent = []
+
+    def fake_post(url, payload, timeout):
+        sent.append(payload)
+        return {'choices': [{'message': {'content': 'Full'}, 'finish_reason': 'stop'}], 'usage': {'completion_tokens': 9}}
+
+    out = tmp_path / 'new.jsonl'
+    args = Namespace(output=out, tier='small', model='m-small', max_tokens=512, url='u', timeout=1, redo_truncated=old)
+    lab.generate(args, MANIFEST, post=fake_post)
+    assert [p['messages'][0]['content'] for p in sent] == ['Q?'] and sent[0]['max_tokens'] == 512
+    (row,) = lab.read_jsonl(out)
+    assert row['prompt_id'] == 'everyday:dolly:1' and row['redo_of'] == {'file': 'old.jsonl', 'max_tokens': 256}
+
+
+def test_recheck_gate_compares_finished_answers_under_the_new_cap(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    manifest = [{'prompt_id': f'p{i}', 'split': 'train', 'prompt': f'q{i}'} for i in range(40)]
+    old = tmp_path / 'old.jsonl'
+    old.write_text('\n'.join(json.dumps(answer_row(f'p{i}', 'small', 'stop' if i < 35 else 'length', text=f'a{i}'))
+                             for i in range(40)))
+    (tmp_path / 'm.jsonl').write_text('\n'.join(json.dumps(r) for r in manifest))
+    differ = set()
+
+    def fake_post(url, payload, timeout):
+        i = payload['messages'][0]['content'][1:]
+        assert payload['max_tokens'] == 512 and int(i) < 35  # only answers that finished are rechecked
+        text = 'changed' if f'p{i}' in differ else f'a{i}'
+        return {'choices': [{'message': {'content': text}, 'finish_reason': 'stop'}], 'usage': {'completion_tokens': 3}}
+
+    monkeypatch.setattr(lab.recheck, '__defaults__', (fake_post,))  # never reach a real server
+    base = ['recheck', '--manifest', 'm.jsonl', '--answers', str(old), '--tier', 'small', '--model', 'm-small',
+            '--max-tokens', '512']
+    lab.main([*base, '--output', 'evidence/ok.json'])
+    report = json.loads((tmp_path / 'evidence/ok.json').read_text())
+    assert report['passed'] and report['identical'] == 30 and report['eligible'] == 35
+    assert 'answer' not in json.dumps(report['answers_compared'][0]).replace('answers', '')  # no answer text
+
+    differ.update(c['prompt_id'] for c in report['answers_compared'][:4])
+    with pytest.raises(SystemExit, match='26/30 identical'):
+        lab.main([*base, '--output', 'evidence/fail.json'])
+    assert json.loads((tmp_path / 'evidence/fail.json').read_text())['passed'] is False
+    with pytest.raises(SystemExit):
+        lab.main([*base, '--output', 'runs/elsewhere.json'])
+    with pytest.raises(SystemExit, match='must exceed'):
+        lab.main([*base[:-1], '256', '--output', 'evidence/x.json'])
+
+
+def test_labels_replace_cut_off_grades_and_drop_prompts_without_a_redo(tmp_path):
+    common = {'status': 'ok', 'judge_model': 'judge', 'judge_prompt_version': lab.PROMPT_VERSION}
+    old_answers = tmp_path / 'old-small.jsonl'
+    old_answers.write_text('\n'.join(json.dumps(r) for r in [
+        answer_row('everyday:casual:a', 'small', 'length'), answer_row('everyday:dolly:1', 'small', 'length',
+                                                                       split='test')]))
+    old = tmp_path / 'old.jsonl'
+    old.write_text('\n'.join(json.dumps(dict(common, prompt_id=p, split=s, tier=t, model=t, score=2))
+                             for p, s in (('everyday:casual:a', 'train'), ('everyday:dolly:1', 'test'))
+                             for t in ('small', 'medium')))
+    new = tmp_path / 'new.jsonl'
+    new.write_text(json.dumps(dict(common, prompt_id='everyday:casual:a', split='train', tier='small', model='small',
+                                   score=5, answer_max_tokens=512)))
+    args = Namespace(judgments=[old, new], redo_truncated=[old_answers], tiers=['small', 'medium'], pass_score=4,
+                     max_judge_prompt_tokens=4000,
+                     output=tmp_path / 'labels.jsonl', test_output=tmp_path / 'labels-test.jsonl')
+    lab.labels(args, MANIFEST)
+    rows = {r['tier']: r for r in lab.read_jsonl(args.output)}
+    assert rows['small']['outcome'] == 'correct' and rows['small']['answer_max_tokens'] == 512
+    assert rows['small']['judgments_file'] == 'new.jsonl' and rows['medium']['judgments_file'] == 'old.jsonl'
+    assert lab.read_jsonl(args.test_output) == []  # cut off, never redone: left out, not kept at the old grade
+
+
+def test_labels_drop_a_grade_whose_judge_input_filled_the_context(tmp_path):
+    common = {'status': 'ok', 'judge_model': 'judge', 'judge_prompt_version': lab.PROMPT_VERSION, 'score': 5}
+    judgments = tmp_path / 'j.jsonl'
+    judgments.write_text('\n'.join(json.dumps(dict(common, prompt_id='everyday:casual:a', split='train', tier=t, model=t,
+                                                   judge_prompt_tokens=n)) for t, n in (('small', 900), ('medium', 4096))))
+    args = Namespace(judgments=[judgments], tiers=['small', 'medium'], pass_score=4, max_judge_prompt_tokens=4000,
+                     output=tmp_path / 'labels.jsonl', test_output=tmp_path / 'labels-test.jsonl')
+    lab.labels(args, MANIFEST)
+    assert lab.read_jsonl(args.output) == []

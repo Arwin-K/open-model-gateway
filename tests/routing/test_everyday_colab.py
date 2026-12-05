@@ -106,3 +106,45 @@ def test_pack_accepts_only_the_listed_unanswered_prompts(tmp_path, monkeypatch):
     colab.main([*base, '--allow-unanswered', 'b', '--output', 'runs/b3.zip'])
     index, _ = colab.read_zip(tmp_path / 'runs/b3.zip', colab.BUNDLE_KIND, ('runs/', 'scripts/'))
     assert index['unanswered'] == {'small': {'b': 'HTTPError: 500'}}
+
+
+def test_cap_pack_needs_passed_rechecks_and_a_redo_for_every_cut_off_answer(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'runs').mkdir()
+    (tmp_path / 'evidence').mkdir()
+    models = {'small': 'qwen2.5:1.5b', 'medium': 'qwen2.5:7b'}
+
+    def write(path, rows):
+        (tmp_path / path).write_text('\n'.join(json.dumps(r) for r in rows))
+
+    write('runs/everyday-manifest-r.jsonl', [{'prompt_id': p} for p in 'abc'])
+    for tier, model in models.items():  # 'b' was cut off for both tiers, 'c' only for small
+        write(f'runs/everyday-answers-{tier}-r.jsonl', [
+            {'prompt_id': p, 'status': 'ok', 'model': model, 'max_tokens': 256,
+             'finish_reason': 'length' if p == 'b' or (p == 'c' and tier == 'small') else 'stop'} for p in 'abc'])
+    write('runs/everyday-judgments-colab-r.jsonl', [{'prompt_id': 'a'}])
+    write('runs/day2-manifest.jsonl', [{}])
+    write('runs/t.jsonl', [{}])
+    monkeypatch.setattr(colab, 'git', lambda *a: b'' if a[0] == 'status' else b'rev\n' if a[0] == 'rev-parse' else b'src')
+    monkeypatch.setattr(colab, 'ollama_facts', lambda url: ('0.40.16', {m: 'sha256:' + m for m in
+                                                                        ('qwen2.5:1.5b', 'qwen2.5:7b', 'phi4:14b')}))
+    cmd = ['pack', '--everyday-run', 'r', '--cap-run', 'cap', '--train-results', 'runs/t.jsonl']
+    with pytest.raises(SystemExit, match='everyday-cap-recheck'):
+        colab.main([*cmd, '--output', 'runs/b0.zip'])
+    for tier in models:
+        (tmp_path / f'evidence/everyday-cap-recheck-{tier}-cap.json').write_text(json.dumps(
+            {'sampled': 30, 'identical': 30, 'gate': 27, 'passed': True, 'old_max_tokens': [256]}))
+    redo = {'small': ['b'], 'medium': ['b']}
+    for tier, model in models.items():
+        write(f'runs/everyday-answers-{tier}-cap.jsonl', [
+            {'prompt_id': p, 'status': 'ok', 'model': model, 'max_tokens': 512, 'finish_reason': 'stop'} for p in redo[tier]])
+    with pytest.raises(SystemExit, match='small missing 1'):  # small 'c' was cut off and is not redone yet
+        colab.main([*cmd, '--output', 'runs/b1.zip'])
+    write('runs/everyday-answers-small-cap.jsonl', [
+        {'prompt_id': p, 'status': 'ok', 'model': 'qwen2.5:1.5b', 'max_tokens': 512, 'finish_reason': 'stop'} for p in 'bc'])
+    colab.main([*cmd, '--output', 'runs/b2.zip'])
+    index, files = colab.read_zip(tmp_path / 'runs/b2.zip', colab.BUNDLE_KIND, ('runs/', 'scripts/'))
+    assert index['everyday_run'] == 'cap' and index['manifest_run'] == 'r' and index['answer_max_tokens'] == 512
+    assert index['redo_counts'] == {'small': 2, 'medium': 1} and index['mac_judgments'] is None
+    assert index['answers'] == ['runs/everyday-answers-small-cap.jsonl', 'runs/everyday-answers-medium-cap.jsonl']
+    assert {'runs/everyday-judgments-colab-r.jsonl', 'runs/everyday-answers-small-r.jsonl'} <= set(files)
