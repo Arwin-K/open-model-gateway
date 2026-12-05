@@ -1,0 +1,229 @@
+{
+ "run_id": "everyday-cap-recheck-small-cap1024-20261205",
+ "tier": "small",
+ "model": "qwen2.5:1.5b",
+ "answers": "everyday-answers-small-20261130.jsonl",
+ "old_max_tokens": [
+  256
+ ],
+ "new_max_tokens": 1024,
+ "eligible": 754,
+ "sampled": 30,
+ "seed": 0,
+ "identical": 30,
+ "gate": 27,
+ "passed": true,
+ "checked_utc": "2026-12-05T17:12:03Z",
+ "answers_compared": [
+  {
+   "prompt_id": "everyday:dolly:4652",
+   "identical": true,
+   "old_tokens": 23,
+   "new_tokens": 23,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:5822",
+   "identical": true,
+   "old_tokens": 36,
+   "new_tokens": 36,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:casual:quick_convert:2:0",
+   "identical": true,
+   "old_tokens": 155,
+   "new_tokens": 155,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:14065",
+   "identical": true,
+   "old_tokens": 108,
+   "new_tokens": 108,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:8006",
+   "identical": true,
+   "old_tokens": 120,
+   "new_tokens": 120,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:7132",
+   "identical": true,
+   "old_tokens": 21,
+   "new_tokens": 21,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:5424",
+   "identical": true,
+   "old_tokens": 32,
+   "new_tokens": 32,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:1898",
+   "identical": true,
+   "old_tokens": 18,
+   "new_tokens": 18,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:6922",
+   "identical": true,
+   "old_tokens": 26,
+   "new_tokens": 26,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:3905",
+   "identical": true,
+   "old_tokens": 71,
+   "new_tokens": 71,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:oasst1:1ce0ab64-0a32-4867-b117-9f5ca1c66a44",
+   "identical": true,
+   "old_tokens": 109,
+   "new_tokens": 109,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:12592",
+   "identical": true,
+   "old_tokens": 38,
+   "new_tokens": 38,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:7801",
+   "identical": true,
+   "old_tokens": 90,
+   "new_tokens": 90,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:10217",
+   "identical": true,
+   "old_tokens": 87,
+   "new_tokens": 87,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:14904",
+   "identical": true,
+   "old_tokens": 129,
+   "new_tokens": 129,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:10310",
+   "identical": true,
+   "old_tokens": 15,
+   "new_tokens": 15,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:casual:quick_math:2:0",
+   "identical": true,
+   "old_tokens": 13,
+   "new_tokens": 13,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:oasst1:4b8fe633-3b5d-4638-ab7e-97f12efbf145",
+   "identical": true,
+   "old_tokens": 214,
+   "new_tokens": 214,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:13737",
+   "identical": true,
+   "old_tokens": 234,
+   "new_tokens": 234,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:8748",
+   "identical": true,
+   "old_tokens": 150,
+   "new_tokens": 150,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:oasst1:c1c273f0-8f9f-44af-bce6-2eeed9dcfb1d",
+   "identical": true,
+   "old_tokens": 17,
+   "new_tokens": 17,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:oasst1:37fddc58-ad84-478a-8dcd-72c2361fd46b",
+   "identical": true,
+   "old_tokens": 97,
+   "new_tokens": 97,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:10534",
+   "identical": true,
+   "old_tokens": 34,
+   "new_tokens": 34,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:2237",
+   "identical": true,
+   "old_tokens": 8,
+   "new_tokens": 8,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:casual:quick_math:4:0",
+   "identical": true,
+   "old_tokens": 13,
+   "new_tokens": 13,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:oasst1:f567587c-a64f-4da9-a1e9-032e64c1b3f3",
+   "identical": true,
+   "old_tokens": 163,
+   "new_tokens": 163,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:casual:quick_fact:6:0",
+   "identical": true,
+   "old_tokens": 10,
+   "new_tokens": 10,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:oasst1:9a0fcd1e-6e7e-4c8c-8099-69f86c1b04ec",
+   "identical": true,
+   "old_tokens": 192,
+   "new_tokens": 192,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:3132",
+   "identical": true,
+   "old_tokens": 144,
+   "new_tokens": 144,
+   "new_finish_reason": "stop"
+  },
+  {
+   "prompt_id": "everyday:dolly:6880",
+   "identical": true,
+   "old_tokens": 88,
+   "new_tokens": 88,
+   "new_finish_reason": "stop"
+  }
+ ]
+}

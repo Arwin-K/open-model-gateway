@@ -550,5 +550,7 @@ Built:
 - **Make targets:** `everyday-cap-recheck`, `everyday-cap-answers`, `everyday-cap-bundle`, `export-everyday-cap-router` and `everyday-cap-eval`.
 - **Checks:** `make verify` passed 276 tests (1 skipped), and the CI Ruff command passed.
 
-Not run yet: the reuse gate, the redo of the 1,087 answers, Colab grading, retraining and evaluation. No new label, router or result exists.
+**Reuse gate passed** (`make everyday-cap-recheck`, 12:11–12:14). For each model, 30 seeded answers that had finished under 256 tokens were regenerated at 1,024 tokens. All 30 of 30 came back byte-identical for both `qwen2.5:1.5b` (754 eligible) and `qwen2.5:7b` (570 eligible), against 27 required. Evidence: `evidence/everyday-cap-recheck-{small,medium}-cap1024-20261205.json`.
+
+Next, run by the user: `make everyday-cap-answers` (about 4 h awake on the Mac), then `make everyday-cap-bundle`, the Colab notebook, the import, `make export-everyday-cap-router` and `make everyday-cap-eval`. Not run yet: the redo of the 1,087 answers, Colab grading, retraining and evaluation. No new label, router or result exists.
 

@@ -458,3 +458,11 @@ For comparison, 27 of about 4,000 benchmark answers reached the 512-token cap us
 
 On this basis, redoing all 1,087 cut-off everyday answers at 1,024 tokens should take about 45 min for the small model and about 3.2 h for the 7B on the M3 Pro. Those are estimates from this pilot, not measurements of the full run.
 
+### Reuse gate — 2026-12-05 12:11–12:14 America/Toronto
+
+`make everyday-cap-recheck` regenerated 30 seeded answers per model that had finished under the 256-token cap, now at 1,024 tokens, on this Mac with Ollama 0.40.16. All 30 of 30 came back byte-identical for both models, against a pre-registered requirement of 27:
+- `qwen2.5:1.5b`: 754 eligible answers;
+- `qwen2.5:7b`: 570 eligible answers.
+
+Finished answers are reused as planned. Evidence: `evidence/everyday-cap-recheck-small-cap1024-20261205.json`, `evidence/everyday-cap-recheck-medium-cap1024-20261205.json`.
+
