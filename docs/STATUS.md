@@ -526,3 +526,12 @@ Both models served and measured cleanly, with 440/440 requests completed:
 | Qwen2.5-7B-Instruct-AWQ | 252 output tok/s | 39 tok/s |
 
 Full table, conditions and limits: `docs/EXPERIMENTS.md`. Raw results and logs are in `evidence/colab/vllm-t4-20261205T041550Z/`, and the portfolio statement was updated. The Day 6 optimization comparison is still not run.
+
+## Unused notebooks removed — 2026-12-05 America/Toronto
+
+At the user's request, two notebooks that no current workflow uses were deleted; both stay in Git history:
+- `day1_vllm.ipynb`: a two-request vLLM smoke test, never run on a GPU and superseded by `vllm_t4_benchmark.ipynb`. The user's first T4 attempt opened it by mistake.
+- `day3_distilbert.ipynb`: trained on three-tier recorded-cost labels that were never produced; `everyday_colab.ipynb` trains the current router.
+
+Kept: `everyday_colab.ipynb` (router retraining), `vllm_t4_benchmark.ipynb` (source of the measured vLLM figures) and `day6_nvidia.ipynb`. The Day 6 notebook is the only implementation of the contracted, still-unrun vLLM optimization comparison. `notebooks/README.md` and `docs/DAY3_HANDOFF.md` were updated. Earlier entries in this file that name the removed notebooks are historical records and were left unchanged.
+

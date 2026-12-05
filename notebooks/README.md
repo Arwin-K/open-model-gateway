@@ -1,22 +1,18 @@
-# Colab serving notebook
+# Colab notebooks
 
-`day1_vllm.ipynb` runs on an explicitly selected Colab GPU runtime. First create a source archive from a **committed** local revision:
+Three notebooks remain. Each runs on a Colab GPU runtime that you choose; none is a service the CLI depends on.
 
-```bash
-git archive --format=zip -o jev-source.zip HEAD
-shasum -a 256 jev-source.zip
-git rev-parse HEAD
-```
+| Notebook | Purpose | Status |
+|---|---|---|
+| `everyday_colab.ipynb` | Grade everyday answers with phi4 and retrain the DistilBERT router | Ran on a T4, 2026-12-03 |
+| `vllm_t4_benchmark.ipynb` | Measure vLLM serving throughput and latency for Qwen 2.5 | Ran on a T4, 2026-12-04 |
+| `day6_nvidia.ipynb` | Day 6 vLLM baseline-versus-candidate optimization and Nsight profile | Not run |
 
-Enter the archive SHA-256 in the notebook and upload the zip. This pins the notebook to the exact uploaded source without publishing a local commit. The notebook installs the gateway package from that archive, checks GPU allocation, installs vLLM in a notebook-local environment, starts a loopback server, checks readiness, sends two bounded requests, downloads a JSON result, and stops the server. Colab execution has not occurred; GPU, quota, and wheel compatibility are unknown. Do not turn this into a public tunnel.
+Two older notebooks were removed on 2026-12-05 and stay in Git history:
+- `day1_vllm.ipynb` was a two-request vLLM smoke test, superseded by `vllm_t4_benchmark.ipynb` (last version in `eea0770`).
+- `day3_distilbert.ipynb` trained on the retired three-tier recorded-cost labels, which never existed; `everyday_colab.ipynb` replaced it (last version in `55cd57a`).
 
-For `day6_nvidia.ipynb`, also paste the full `git rev-parse HEAD` value as `SOURCE_REVISION`. Its environment record keeps both that revision and the archive digest; the digest verifies the uploaded bytes, while the revision identifies the committed source. The Day 6 notebook generates synthetic serving prompts and saves bounded benchmark/profile artifacts separately from the Day 1 smoke notebook.
-
-The notebook's vLLM version is a starting pin, not a verified Colab combination. If installation fails, record the actual GPU/CUDA/Python/wheel facts and update the pin in a new checkpoint; do not report the experiment as run.
-
-## DistilBERT training notebook
-
-`day3_distilbert.ipynb` is a user-started virtual GPU workflow. Commit the source first, make a SHA-256-verified source zip, and upload private train/validation label JSONL files separately. The notebook checks CUDA before and after installing dependencies, validates the three-tier recorded-cost labels and split separation without printing prompt text, uses the pinned model revision shown in the notebook, and downloads the trained artifact plus runtime metadata. It does not provision compute, create labels, use the held-out test split, or run paid services. The current project audit found no trainable labels yet; see `docs/STATUS.md` and `docs/EXPERIMENTS.md`.
+`colab_preflight.py` still prints the Colab host's Python, GPU and CUDA versions.
 
 ## Everyday router: grading and retraining on Colab
 
@@ -30,8 +26,6 @@ The notebook's vLLM version is a starting pin, not a verified Colab combination.
 
 Import it with `make everyday-colab-import RESULTS=<zip>`, then run `make export-everyday-router` and `make everyday-router-eval`. Ollama stays on loopback inside the runtime. The notebook does not provision compute or call paid services.
 
-The old `day3_distilbert.ipynb` expects the retired three-tier recorded-cost labels and does not apply to this router.
-
 ## vLLM throughput and latency on a Colab T4
 
 `vllm_t4_benchmark.ipynb` is a self-contained measurement run, needing no source upload, for one question: how fast does vLLM serve Qwen 2.5 on the GPU Colab assigns? A free T4 is enough.
@@ -42,4 +36,16 @@ The old `day3_distilbert.ipynb` expects the retired three-tier recorded-cost lab
 - **Models:** `Qwen/Qwen2.5-1.5B-Instruct`, then optionally `Qwen/Qwen2.5-7B-Instruct-AWQ`. The float16 7B does not fit a T4. A failed 7B run is recorded and does not discard the 1.5B result.
 - **Output:** a zip with `summary.json`, every raw vLLM result JSON, the benchmark and server logs, and the GPU and package versions.
 
-Run it with Runtime → Change runtime type → **T4 GPU**, then **Run all**. It has not been run yet, so no throughput figure exists until it is.
+Run it with Runtime → Change runtime type → **T4 GPU**, then **Run all**. Its first run is in `evidence/colab/vllm-t4-20261205T041550Z/` and `docs/EXPERIMENTS.md`.
+
+## Day 6 NVIDIA optimization
+
+`day6_nvidia.ipynb` needs the committed source as an archive. From a committed revision:
+
+```bash
+git archive --format=zip -o source.zip HEAD
+shasum -a 256 source.zip
+git rev-parse HEAD
+```
+
+Enter the archive SHA-256 and the full revision (`SOURCE_REVISION`) in the notebook, then upload the zip. The digest verifies the uploaded bytes; the revision identifies the committed source. The notebook generates synthetic serving prompts, runs a loopback vLLM baseline and candidate, and can save an Nsight Systems profile. Its vLLM 0.18.0 pin is an unverified starting point; `vllm_t4_benchmark.ipynb` showed that 0.33.0 works on a T4. If installation fails, record the GPU, CUDA, Python and wheel facts and update the pin in a new checkpoint. Do not report the experiment as run, and do not turn the server into a public tunnel. Protocol: `docs/DAY6_PROTOCOL.md`.

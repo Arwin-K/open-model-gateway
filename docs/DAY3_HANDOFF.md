@@ -39,7 +39,7 @@ After collecting complete real train and validation results with known comparabl
 .venv/bin/python -m laya_gateway.routing.prepare --split validation --run runs/<validation-run>.jsonl --output runs/day3-validation-labels.jsonl
 ```
 
-Run the optional training extra in a Colab GPU environment using `notebooks/day3_distilbert.ipynb`, a pinned DistilBERT revision, and the same committed repository source. Its equivalent module command is:
+Run the optional training extra in a Colab GPU environment with a pinned DistilBERT revision and the same committed repository source. The Day 3 notebook for this was removed on 2026-12-05 (last version in `55cd57a`); the current router is trained by `notebooks/everyday_colab.ipynb`. The module commands are:
 
 ```bash
 python -m laya_gateway.routing.train --train runs/day3-train-labels.jsonl --validation runs/day3-validation-labels.jsonl --output runs/day3-distilbert --revision <pinned-Hugging-Face-commit>
