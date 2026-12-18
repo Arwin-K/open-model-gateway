@@ -2,6 +2,12 @@
 
 Record actual decisions, context, alternatives, evidence, affected code/configuration, and revisit conditions. The project retains the original full feature scope.
 
+## Nemotron model selection — 2026-12-18
+
+- The CLI can select the local `nemotron-decision` policy. It asks NVIDIA Nemotron 3.5 Decision through the existing Ollama loopback endpoint to choose among eligible generation tiers. DistilBERT's existing `success-cascade` is both the fallback and the default policy in the sample profile.
+- Use the 8B NVFP4 model tag on Apple Silicon. Only consider a choice cutoff after collecting project-specific evidence. The cutoff defaults to zero. A choice distribution over eligible tiers has a different meaning from the independent correctness probabilities from DistilBERT. [Ollama model tag](https://ollama.com/library/nemotron-3.5-decision:8b-nvfp4), [NVIDIA model card](https://build.nvidia.com/nvidia/nemotron-3.5-decision-8b/modelcard).
+- The bounded research collector runs Nemotron directly and records errors if inference fails. A fallback decision in the interactive CLI is attributed to the trained DistilBERT policy. This preserves the model identity of observations used in comparisons.
+
 ## Active runtime migration — 2026-11-23
 
 - The interactive application is CLI-only. Embed Laya through its Python runtime for local decisions; do not run a separate Laya service or a gateway HTTP server. Keep local Ollama as the generation backend. This supersedes earlier service and Jev-compatible endpoint plans. Historical reports remain as truthful records of earlier runs.

@@ -1,6 +1,6 @@
 # Runtime profiles and scope map
 
-The Mac runs the gateway, native Ollama small and medium models, portable inference, code sandbox, Docker, and kind. Colab runs bounded GPU serving, DistilBERT training, and NVIDIA profiling with the same source revision. Jev and the frontier model are configured external APIs. Colab servers stay notebook-local; a notebook is never a permanent Mac backend.
+The Mac runs the CLI, Ollama generation and Nemotron decision inference, in-process DistilBERT and Laya inference, and the code-evaluation sandbox. Colab runs bounded GPU serving, DistilBERT training, and NVIDIA profiling with the same source revision. Colab servers stay notebook-local. Frontier generation is opt-in. The original checkpoint map below records the earlier Jev and deployment terminology.
 
 | Required original feature | Planned checkpoint range |
 | --- | --- |

@@ -8,6 +8,7 @@ from .chat import complete_local
 from .config import ConfigError, from_env
 from .ollama import loaded_models, model_status
 from .routing.laya_runtime import LayaRuntime
+from .routing.nemotron import BACKEND as NEMOTRON_BACKEND, POLICY as NEMOTRON_POLICY
 
 
 def frontier_status(settings):
@@ -44,9 +45,12 @@ def router_status(settings, *, load=True):
 
 async def _doctor():
     settings = from_env()
-    if settings.router_policy == "success-cascade":
+    if settings.router_policy in {"success-cascade", NEMOTRON_POLICY}:
         from .web import status as web_status
-        report = {"decision": router_status(settings), "frontier": frontier_status(settings),
+        trained = router_status(settings)
+        decision = (await nemotron_status(settings, trained)
+                    if settings.router_policy == NEMOTRON_POLICY else trained)
+        report = {"decision": decision, "frontier": frontier_status(settings),
                   "web": await web_status(settings), "tiers": {}}
         await _local_tiers(settings, report)
         return report
@@ -71,6 +75,21 @@ async def _doctor():
     finally:
         runtime.close()
     return report
+
+
+async def nemotron_status(settings, trained):
+    status = {"policy": NEMOTRON_POLICY, "provider": "local-ollama", "model": NEMOTRON_BACKEND.model,
+              "minimum_choice_probability": settings.nemotron_min_probability,
+              "available": False, "fallback": trained}
+    try:
+        async with httpx.AsyncClient(timeout=3, trust_env=False) as client:
+            installed = await model_status(client, NEMOTRON_BACKEND)
+        status.update(available=installed["installed"], check="installed model tag")
+        if not installed["installed"]:
+            status["reason"] = f"run ollama pull {NEMOTRON_BACKEND.model} on a compatible Ollama release"
+    except (httpx.HTTPError, ValueError) as exc:
+        status["reason"] = f"Ollama discovery failed ({type(exc).__name__})"
+    return status
 
 
 async def _local_tiers(settings, report):

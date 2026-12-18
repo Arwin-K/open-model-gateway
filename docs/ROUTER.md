@@ -2,7 +2,26 @@
 
 This router keeps each prompt on the cheapest model likely to answer it correctly, and only escalates to your paid frontier model when needed. It is open source, runs locally, and costs nothing per decision. No hosted decision service is involved.
 
-## How a decision is made
+## Use Nemotron 3.5 Decision
+
+With Ollama running locally on the Mac, use a release that supports NVIDIA Nemotron 3.5 Decision. Ollama introduced support in v0.40.23, and its Apple Silicon NVFP4 model tag is a 7.2 GB download. [Release notes](https://github.com/ollama/ollama/releases/tag/v0.40.23), [model tag](https://ollama.com/library/nemotron-3.5-decision:8b-nvfp4).
+
+```bash
+ollama pull nemotron-3.5-decision:8b-nvfp4
+```
+
+Set `LAYA_GATEWAY_ROUTER_POLICY=nemotron-decision` in `.env.laya` and keep `LAYA_GATEWAY_ROUTER_ARTIFACT` set to the trained DistilBERT directory matching your generation models. `make setup-laya` supplies the fallback's Python dependencies. Then check the configured models and try a decision:
+
+```bash
+make doctor-local
+make route PROMPT='What is 7 times 8?'
+```
+
+Nemotron scores eligible generation tiers through Ollama at `127.0.0.1:11434`. The route output identifies the model that made the decision, the selected tier, the probability event, and any fallback reason. `doctor` checks whether the tag is installed and whether DistilBERT can load. A route displaying `"policy": "nemotron-decision"` confirms an actual Nemotron decision. With only one eligible generation tier, the CLI can select it directly.
+
+DistilBERT takes over on a timeout, failed request, invalid decision, or choice probability below `LAYA_GATEWAY_NEMOTRON_MIN_PROBABILITY`. The cutoff defaults to `0`. Nemotron's choice probability measures its preference among the offered tiers. The DistilBERT thresholds below use per-generator estimates of answer correctness. Live Mac inference and routing quality for Nemotron are pending. The CLI's existing frontier setup and spending limits apply to both policies.
+
+## How DistilBERT makes a decision
 
 1. A small fine-tuned DistilBERT classifier (66M parameters, Apache-2.0 base) reads the prompt. It estimates `P(answer correct)` for each local model it was trained for, here `qwen2.5:1.5b` (small) and `qwen2.5:7b` (medium). This takes about 10 ms on Apple MPS once loaded.
 2. Tiers are tried cheapest first. A prompt stays on the first tier whose probability clears that tier's threshold.
@@ -58,7 +77,7 @@ Settings in `.env.laya`:
 
 | Variable | Meaning |
 |---|---|
-| `LAYA_GATEWAY_ROUTER_POLICY=success-cascade` | use this router (`laya-choice` is the earlier zero-shot Laya choice) |
+| `LAYA_GATEWAY_ROUTER_POLICY` | `success-cascade` for DistilBERT, `nemotron-decision` for Nemotron with DistilBERT fallback, or `laya-choice` for the earlier zero-shot Laya choice |
 | `LAYA_GATEWAY_ROUTER_ARTIFACT` | router directory (`router.json` + `model/`) |
 | `LAYA_GATEWAY_ROUTER_TARGET` | `0.90` or `0.95` (thresholds stored in the artifact) |
 | `LAYA_GATEWAY_ROUTER_DEVICE` | `mps`, `cpu` or `cuda` (falls back to CPU if MPS is unavailable) |

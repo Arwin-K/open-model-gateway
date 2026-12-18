@@ -52,6 +52,7 @@ class Decision:
     question_version: str | None = None
     decision_model: str | None = None
     raw_value: str | float | None = None
+    would_escalate: bool = False
 
     def __post_init__(self):
         if self.tier is not None and self.tier not in TIERS:

@@ -1,0 +1,122 @@
+run_id=nemotron-cli-mac-20261218
+source_base=9a518566b772df2acccc02ec6ab860b3a1667dee (working tree with Nemotron integration)
+timezone=America/Toronto
+
+$ ollama --version
+Warning: could not connect to a running Ollama instance
+Warning: client version is 0.40.16
+
+$ make verify
+.venv/bin/python -m compileall -q src load scripts tests
+.venv/bin/python -m pytest -q
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+...........s............................................................ [ 75%]
+.....................................................................    [100%]
+284 passed, 1 skipped in 4.71s
+exit=0
+
+$ ruff check --no-cache --select E4,E9,F src/laya_gateway tests load scripts
+All checks passed!
+exit=0
+
+Route and doctor used the following environment overrides:
+LAYA_GATEWAY_ROUTER_POLICY=nemotron-decision LAYA_GATEWAY_WEB=off
+LAYA_GATEWAY_ROUTER_ARTIFACT=runs/success-router-everyday-20261130
+LAYA_GATEWAY_FRONTIER_MAX_REQUESTS=0 LAYA_GATEWAY_FRONTIER_MAX_TOKENS=0 LAYA_GATEWAY_FRONTIER_MAX_USD=0 HF_HUB_OFFLINE=1
+
+$ .venv-laya/bin/laya-gateway route 'What is 7 times 8?'
+W1218 12:13:04.182000 75062 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+
+Loading weights:   0%|          | 0/104 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 104/104 [00:00<00:00, 9107.01it/s]
+{
+  "tier": "medium",
+  "model": "qwen2.5:7b",
+  "policy": "success-cascade",
+  "reason": "P(medium correct)=0.906 >= 0.773",
+  "decision_model": "distilbert/distilbert-base-uncased:distilbert-success-sweep-everyday-20261130",
+  "outcome": "fallback_selected",
+  "fallback": "Ollama Nemotron decision unavailable (ConnectError)",
+  "probability_event": "specified generator answer externally scores correct",
+  "probabilities": {
+    "small": 0.8062,
+    "medium": 0.9056
+  },
+  "decision_ms": 6633.4,
+  "frontier_enabled": false,
+  "web": {
+    "would_use": null,
+    "mode": "off",
+    "searxng_url": "http://127.0.0.1:8888"
+  }
+}
+exit=0
+
+$ .venv-laya/bin/laya-gateway doctor
+W1218 12:13:04.182000 75060 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+
+Loading weights:   0%|          | 0/104 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 104/104 [00:00<00:00, 12776.28it/s]
+{
+  "decision": {
+    "policy": "nemotron-decision",
+    "provider": "local-ollama",
+    "model": "nemotron-3.5-decision:8b-nvfp4",
+    "minimum_choice_probability": 0.0,
+    "available": false,
+    "fallback": {
+      "policy": "success-cascade",
+      "artifact": "runs/success-router-everyday-20261130",
+      "target": "0.90",
+      "trained_for": {
+        "small": "qwen2.5:1.5b",
+        "medium": "qwen2.5:7b"
+      },
+      "run_id": "distilbert-success-sweep-everyday-20261130",
+      "thresholds": {
+        "small": 0.821699434572453,
+        "medium": 0.7726054721082817
+      },
+      "device": "cpu",
+      "available": true
+    },
+    "reason": "Ollama discovery failed (ConnectError)"
+  },
+  "frontier": {
+    "enabled": false,
+    "model": "UNCONFIGURED",
+    "endpoint_host": "api.openai.com",
+    "api_key_set": false,
+    "caps": {
+      "requests": 0,
+      "tokens": 0,
+      "usd": 0.0
+    },
+    "rates_usd_per_million": {
+      "input": 0.0,
+      "output": 0.0
+    }
+  },
+  "web": {
+    "mode": "off",
+    "searxng_url": "http://127.0.0.1:8888",
+    "max_results": 5,
+    "pages_read": 1,
+    "max_chars": 3000,
+    "available": false
+  },
+  "tiers": {
+    "small": {
+      "model": "qwen2.5:1.5b",
+      "installed": false,
+      "reason": "ConnectError"
+    },
+    "medium": {
+      "model": "qwen2.5:7b",
+      "installed": false,
+      "reason": "ConnectError"
+    }
+  }
+}
+exit=1

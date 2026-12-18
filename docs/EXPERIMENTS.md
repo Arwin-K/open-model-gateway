@@ -1,5 +1,11 @@
 # Experiment evidence
 
+## Nemotron CLI and live fallback smoke — 2026-12-18 America/Toronto
+
+Run `nemotron-cli-mac-20261218` checked the CLI policy on one synthetic prompt (`What is 7 times 8?`) with web and frontier disabled. Ollama returned a connection error and did not produce a Nemotron decision. The trained CPU DistilBERT fallback returned `P(medium correct)=0.9056`, above its artifact threshold of `0.7726054721082817`, and selected `qwen2.5:7b`. The observed decision duration of `6633.4 ms` includes the primary failure and cold fallback load. The route command did not run a generator. `doctor` reported the fallback available and exited 1 because the Ollama checks failed.
+
+The offline suite and lint passed (284 tests passed, one skipped). Fixture HTTP responses exercised successful Nemotron routing and invalid or low-probability decisions. These checks provide no live Nemotron quality, latency, or memory measurements. No Colab, paid-provider, or held-out run occurred. [Raw checks](../evidence/testing/nemotron-cli-mac-20261218.txt).
+
 ## DistilBERT three-tier data readiness — 2026-11-24 America/Toronto
 
 Re-audited the manifest and immutable real observations using the existing `prepare_training`/three-tier recorded-charge oracle. Small and medium each have all 1,500 train prompt IDs and all 500 validation IDs under one shared settings fingerprint. The medium validation code result for `mbpp:401` uses the saved rescore artifact. The oracle produced 0 train labels and 0 validation labels because no frontier prompt outcomes exist. All 4,000 selected local observations have unknown (`null`) USD charges, so adding frontier results alone would still not make the existing recorded-charge target comparable. No labels were written and no training/download job or paid call was started. Source run IDs, SHA-256 digests, outcome counts, and preparation summaries are in `evidence/day11/distilbert-three-tier-readiness-20261124.json`.

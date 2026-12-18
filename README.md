@@ -1,12 +1,12 @@
 # Open Local Model Routing
 
-An open-source, free router that you run yourself. It sends each prompt to the cheapest model likely to answer it correctly, and only escalates to your own paid frontier API when it has to. The interactive application is a local command-line program. A small trained DistilBERT classifier scores the prompt in-process (about 10 ms), local models answer through Ollama on loopback, and your frontier model is used only if you enable it with your own key and spending caps. No gateway server, hosted decision service, or paid router is involved. See [docs/ROUTER.md](docs/ROUTER.md).
+An open-source router that you run from your terminal. Choose NVIDIA Nemotron 3.5 Decision for model selection through local Ollama, with trained DistilBERT as the fallback, or run DistilBERT as the primary router. Local models generate answers through Ollama on loopback. A frontier model is eligible only when you enable it with your own key and spending caps. See the [routing guide](docs/ROUTER.md).
 
 The research code also contains benchmark preparation and scoring, fixed and random baselines, prompted-router comparisons, DistilBERT training/fallback support, verification and cache experiments, and Colab serving experiments. Prior Jev-based service and gateway runs are retained as historical evidence; they do not describe the current interactive runtime.
 
 ## Quick start on Mac
 
-Install Python 3.11–3.14, `uv`, and [Ollama](https://docs.ollama.com/). Download the configured local generation models if needed. Laya downloads its pinned decision checkpoint on first use.
+Install Python 3.11–3.14, `uv`, and [Ollama](https://docs.ollama.com/). Download the configured local generation models if needed.
 
 ```bash
 make setup-test
@@ -25,6 +25,8 @@ make ui                                                  # interactive terminal 
 ```
 
 `MODEL` can be `auto`, `small`, `medium`, or `frontier`. In `auto` mode the router keeps the prompt on the cheapest local model that clears its threshold, and otherwise escalates to your frontier model if one is enabled (see [docs/ROUTER.md](docs/ROUTER.md)). The router artifact lives in ignored `runs/`; a fresh checkout must train and export its own for the models it uses. The earlier zero-shot Laya policy remains available as `LAYA_GATEWAY_ROUTER_POLICY=laya-choice`. No CLI command starts a server or exposes a port.
+
+To make Nemotron the primary selector, use an Ollama release supporting this model (`v0.40.23` introduced support), pull `nemotron-3.5-decision:8b-nvfp4`, and set `LAYA_GATEWAY_ROUTER_POLICY=nemotron-decision` in `.env.laya`. Keep the trained DistilBERT artifact configured for fallback. [Setup and verification](docs/ROUTER.md#use-nemotron-35-decision).
 
 Equivalent direct commands after setup:
 

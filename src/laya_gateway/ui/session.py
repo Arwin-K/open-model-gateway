@@ -22,6 +22,8 @@ from ..budget import BudgetExceeded, FrontierBudget
 from ..config import Settings
 from ..routing.admission import request_for
 from ..routing.contracts import Decision, RoutingError, require_eligible
+from ..routing.nemotron import POLICY as NEMOTRON_POLICY, NemotronWithFallback
+from ..routing.success_router import RouterArtifactError
 from ..transport import BackendTransport
 from ..web import MODES as WEB_MODES, SearxngClient, WebContext, gather, looks_stale, read_page
 
@@ -61,7 +63,7 @@ class Stats:
         n = len(self.turns)
         counts = {t: sum(x.tier == t for x in self.turns) for t in ORDER}
         local = counts['small'] + counts['medium']
-        would = sum(1 for x in self.turns if x.decision and x.decision.fallback_reason)
+        would = sum(1 for x in self.turns if x.decision and x.decision.would_escalate)
         routed = [x.decision_ms for x in self.turns if x.decision_ms is not None]
         lines = [f'{n} turn(s): small {counts["small"]}, medium {counts["medium"]}, frontier {counts["frontier"]}',
                  f'kept off the frontier: {local}/{n} ({100 * local / n:.0f}%)']
@@ -130,21 +132,32 @@ class ChatSession:
         return parts[1].strip()
 
     def router(self):
-        if self.settings.router_policy == 'success-cascade' and self._router is None:
-            from ..routing.success_router import build
-            self._router = build(self.settings)
+        if self._router is None:
+            if self.settings.router_policy == 'success-cascade':
+                from ..routing.success_router import build
+                self._router = build(self.settings)
+            elif self.settings.router_policy == NEMOTRON_POLICY:
+                self._router = NemotronWithFallback(self.settings)
         return self._router
 
     async def warm_up(self):
         """Load the router (or Laya runtime) before the first turn so the UI stays responsive."""
         if self.settings.router_policy == 'success-cascade':
             self.router()
+        elif self.settings.router_policy == NEMOTRON_POLICY:
+            router = self.router()
+            if isinstance(router, NemotronWithFallback):
+                try:
+                    router.prepare_fallback()
+                except (RouterArtifactError, ValueError):
+                    # Nemotron can still route. A failed fallback is reported if it is needed.
+                    pass
         elif self.settings.router_policy == 'laya-choice':
             from ..routing.laya_runtime import LayaRuntime
             self._runtime = self._runtime or LayaRuntime(self.settings)
             await self._runtime.initialize()
         else:
-            raise ValueError('the terminal UI supports router policies success-cascade and laya-choice')
+            raise ValueError(f'the terminal UI supports success-cascade, laya-choice, and {NEMOTRON_POLICY}')
 
     def command(self, text: str) -> str:
         """Handle a slash command; returns the message to show."""
@@ -192,9 +205,11 @@ class ChatSession:
         if turn.decision is None:
             return f'{turn.tier} ({turn.model}) was pinned with /model'
         d = turn.decision
-        probs = ', '.join(f'P({k} correct)={v:.3f}' for k, v in d.probabilities.items())
-        lines = [f'{turn.tier} ({turn.model}) via {d.policy} in {d.duration_ms:.0f} ms', probs,
-                 f'reason: {d.raw_value}' if isinstance(d.raw_value, str) else f'reason: {d.policy} choice']
+        lines = [f'{turn.tier} ({turn.model}) via {d.policy} in {d.duration_ms:.0f} ms']
+        if d.probabilities:
+            probs = ', '.join(f'{tier}={p:.3f}' for tier, p in d.probabilities.items())
+            lines.append(f'{d.probability_event}: {probs}')
+        lines.append(f'reason: {d.raw_value}' if isinstance(d.raw_value, str) else f'reason: {d.policy} choice')
         if turn.sticky_from:
             lines.append(f'router chose {turn.sticky_from}; kept on {turn.tier} because this conversation '
                          'already escalated (sticky tier; /clear resets)')
@@ -204,7 +219,9 @@ class ChatSession:
             lines.append(f'web: {turn.web.kind} ({turn.web.reason}), {len(turn.web.sources)} source(s)')
             if turn.web.reason == 'stale':
                 lines.append('searched because the answer without the web said its knowledge may be out of date')
-        if d.fallback_reason:
+        if d.outcome == 'fallback_selected':
+            lines.append(f'DistilBERT fallback: {d.fallback_reason}')
+        if d.would_escalate:
             lines.append('note: would escalate to a frontier model if one were enabled')
         return '\n'.join(lines)
 
@@ -217,7 +234,7 @@ class ChatSession:
                 raise RoutingError(f'{self.mode} cannot take this conversation (context or frontier settings); '
                                    'try /clear or another /model')
             return self.mode, None, None
-        if self.settings.router_policy == 'success-cascade':
+        if self.settings.router_policy in {'success-cascade', NEMOTRON_POLICY}:
             decision = require_eligible(await self.router().decide(request), request)
         else:
             from ..routing.laya_choice import LayaChoiceRouter

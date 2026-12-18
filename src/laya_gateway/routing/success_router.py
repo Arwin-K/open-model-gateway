@@ -164,7 +164,7 @@ class SuccessCascadeRouter:
                         fallback_reason=fallback, probability_event=EVENT,
                         probabilities=dict(probabilities), question_version=f'target-{self.target}',
                         decision_model=f'{self.manifest.raw.get("base_model", "router")}:{self.manifest.run_id}',
-                        raw_value=reason)
+                        raw_value=reason, would_escalate=fallback is not None)
 
 
 def build(settings, *, scorer: Scorer | None = None) -> SuccessCascadeRouter:

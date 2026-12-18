@@ -58,6 +58,7 @@ class Settings:
     router_thresholds: str = ""
     router_target: str = "0.90"
     router_device: str = "mps"
+    nemotron_min_probability: float = 0.0
     strands_url: str = ""
     strands_model: str = ""
     strands_checkpoint: str = ""
@@ -111,6 +112,8 @@ class Settings:
             raise ConfigError("router target must be written with two decimals, for example 0.90 or 0.95")
         if self.router_device not in {"cpu", "mps", "cuda"}:
             raise ConfigError("router device must be cpu, mps or cuda")
+        if not 0 <= self.nemotron_min_probability <= 1:
+            raise ConfigError("LAYA_GATEWAY_NEMOTRON_MIN_PROBABILITY must be between 0 and 1")
         if self.web_mode not in {"auto", "always", "manual", "off"}:
             raise ConfigError("LAYA_GATEWAY_WEB must be auto, always, manual or off")
         if not 1 <= self.web_max_results <= 10:
@@ -194,6 +197,7 @@ def from_env():
         router_thresholds=os.getenv(prefix + "ROUTER_THRESHOLDS", ""),
         router_target=os.getenv(prefix + "ROUTER_TARGET", "0.90"),
         router_device=os.getenv(prefix + "ROUTER_DEVICE", "mps"),
+        nemotron_min_probability=number(prefix + "NEMOTRON_MIN_PROBABILITY", "0"),
         strands_url=os.getenv(prefix + "STRANDS_URL", ""),
         strands_model=os.getenv(prefix + "STRANDS_MODEL", ""),
         strands_checkpoint=os.getenv(prefix + "STRANDS_CHECKPOINT", ""),

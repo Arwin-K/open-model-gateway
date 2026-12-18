@@ -23,11 +23,13 @@ def badge(turn) -> str:
         text += f' · router chose {turn.sticky_from}, kept {turn.tier} (sticky)'
     elif isinstance(d.raw_value, str) and '>=' in d.raw_value:
         text += f' · {d.raw_value}'
-    elif turn.tier == 'frontier':
+    elif turn.tier == 'frontier' and d.policy == 'success-cascade':
         text += ' · escalated: no cheaper tier was confident enough'
     else:
         text += f' · {d.policy}'
-    if d.fallback_reason:
+    if d.outcome == 'fallback_selected':
+        text += ' · DistilBERT fallback'
+    if d.would_escalate:
         text += ' · [yellow]would escalate (frontier off)[/yellow][dim]'
     return text + f' · {d.duration_ms:.0f} ms' + web_badge(turn) + '[/]'
 

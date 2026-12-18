@@ -7,15 +7,20 @@ This describes the current CLI and the separate research/evaluation code. The hi
 ```mermaid
 flowchart LR
   C[CLI prompt] --> V[Configuration and tier validation]
-  V --> L[Laya Python Router in process]
-  L -->|small or medium| O[Local Ollama endpoint]
-  V -->|explicit tier| O
-  O --> R[CLI response]
+  V -->|nemotron-decision| N[Nemotron via loopback Ollama]
+  V -->|success-cascade| D[In-process DistilBERT]
+  V -->|laya-choice| L[In-process Laya]
+  N -->|failed or below the configured cutoff| D
+  N --> G[Selected generation backend]
+  D --> G
+  L --> G
+  V -->|explicit tier| G
+  G --> R[CLI response]
 ```
 
-`src/laya_gateway/cli.py` exposes `doctor`, `smoke`, `chat`, and bounded evaluation commands. `chat --model auto` loads only the pinned typed-decision checkpoint using Laya's Python API in-process, makes a local tier decision, then calls the selected Ollama model. There is no gateway HTTP listener and no separate Laya process. Explicit `small` or `medium` choices bypass Laya decisions. `config.py` reads local backend endpoints, model tags, caps, and device settings from the environment; `diagnostics.py` checks the installed checkpoint and local Ollama tags. The generation transport uses Ollama's loopback OpenAI-compatible endpoint. This is local backend transport and is not an externally exposed gateway API.
+`route`, `chat --model auto`, and automatic terminal UI turns use the configured policy. Nemotron receives a typed question with eligible tiers as choices. The CLI validates its response and can fall back to the trained DistilBERT success cascade. Explicit tier choices bypass decision inference. Local generation uses the Ollama OpenAI-compatible endpoint. Frontier generation requires independent budget admission even when a router selects it.
 
-Laya is an optional package extra pinned in `requirements/laya.txt`. The core package remains installable without Laya, but automatic chat and `doctor` require the Laya extra and pinned checkpoint. A direct checkpoint inference was observed during this migration; routing quality on this project's prompts has not been evaluated. The first invocation may download model files.
+The CLI opens outbound connections to model backends. The Laya comparison runs in-process and uses the optional dependency pinned in `requirements/laya.txt`. Nemotron uses the existing Ollama process, and the trained fallback loads its DistilBERT artifact in-process. [Setup and routing behavior](ROUTER.md).
 
 ## Evaluation data path
 

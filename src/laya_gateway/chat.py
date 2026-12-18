@@ -11,6 +11,7 @@ from .routing.admission import request_for
 from .routing.contracts import Decision, require_eligible
 from .routing.laya_choice import LayaChoiceRouter
 from .routing.laya_runtime import LayaRuntime
+from .routing.nemotron import POLICY as NEMOTRON_POLICY, NemotronWithFallback
 from .transport import BackendTransport
 from .web import SearxngClient, WebContext, gather, looks_stale, read_page
 
@@ -37,8 +38,11 @@ def route_request(settings: Settings, prompt: str, max_tokens: int):
 
 async def decide(settings: Settings, prompt: str, max_tokens: int, *, router=None, runtime=None):
     """Run the configured automatic policy; returns (Decision, closers to release)."""
-    messages, request = route_request(settings, prompt, max_tokens)
+    _, request = route_request(settings, prompt, max_tokens)
     closers = []
+    if settings.router_policy == NEMOTRON_POLICY:
+        router = router if router is not None else NemotronWithFallback(settings)
+        return require_eligible(await router.decide(request), request), closers
     if settings.router_policy == "success-cascade":
         if router is None:
             from .routing.success_router import build
@@ -47,8 +51,8 @@ async def decide(settings: Settings, prompt: str, max_tokens: int, *, router=Non
         decision = require_eligible(await router.decide(request), request)
         return decision, closers
     if settings.router_policy != "laya-choice":
-        raise ValueError(f"CLI chat supports router policies laya-choice and success-cascade, "
-                         f"not {settings.router_policy}")
+        raise ValueError(f"unknown CLI router policy {settings.router_policy!r}. "
+                         f"Choose laya-choice, success-cascade, or {NEMOTRON_POLICY}")
     owns_runtime = runtime is None
     runtime = runtime or LayaRuntime(settings)
     if owns_runtime:

@@ -1,4 +1,10 @@
-# Engineering status — 2026-10-27, America/Toronto
+# Engineering status
+
+## Nemotron model selection — 2026-12-18 America/Toronto
+
+`route`, `chat --model auto`, and terminal chat support the opt-in `nemotron-decision` policy. It uses local Ollama for NVIDIA Nemotron 3.5 Decision and uses the trained DistilBERT success cascade when the primary decision fails or misses an explicitly configured probability cutoff. The bounded routing collector can evaluate Nemotron directly against existing comparisons.
+
+`make verify` passed 284 tests with one skipped. The real `route` command loaded the saved DistilBERT artifact and selected `qwen2.5:7b` after its loopback Nemotron call failed with `ConnectError`. The installed Ollama client reported v0.40.16. A compatible Ollama release and installed model tag are needed for the live Nemotron smoke and subsequent validation comparison. See [Mac evidence](../evidence/testing/nemotron-cli-mac-20261218.txt).
 
 ## Maintenance block — 2026-11-17 America/Toronto
 

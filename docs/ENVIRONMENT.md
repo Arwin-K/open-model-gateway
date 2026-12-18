@@ -1,5 +1,9 @@
 # Observed environments
 
+## Nemotron CLI preflight — 2026-12-18 America/Toronto
+
+The installed Ollama client reported v0.40.16 and no reachable instance. The CLI's model checks also returned `ConnectError` on loopback. The existing `.venv-laya` loaded the `distilbert-success-sweep-everyday-20261130` artifact on CPU in this shell. Ollama v0.40.23 introduced Nemotron 3.5 Decision support. Its Apple Silicon tag is `nemotron-3.5-decision:8b-nvfp4`, listed at 7.2 GB on disk. Mac model residency and cold/warm Nemotron routing latency remain unmeasured. [Raw Mac preflight](../evidence/testing/nemotron-cli-mac-20261218.txt), [Ollama release notes](https://github.com/ollama/ollama/releases/tag/v0.40.23), [Ollama model tag](https://ollama.com/library/nemotron-3.5-decision:8b-nvfp4).
+
 ## Local toolchain — 2026-11-28 America/Toronto
 
 `uv` 0.13.10 (Homebrew, `/opt/homebrew/bin/uv`) is installed and on the user's PATH; `make setup-test` and `make setup-laya` both synced from `uv.lock` without changes. The project `.venv` passed the offline suite. Ruff 0.14.0 ran through `uvx`. Evidence: `evidence/testing/offline-suite-ruff-20261128.txt`.

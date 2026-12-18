@@ -4,7 +4,7 @@ import argparse
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="laya-gateway", description="Local model routing with native Laya decisions")
+    parser = argparse.ArgumentParser(prog="laya-gateway", description="Local model routing and chat")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="check configuration and backends")
     chat = sub.add_parser("chat", help="route and generate one local response")
@@ -108,7 +108,9 @@ def main(argv=None):
             closer.close()
         print(json.dumps({"tier": decision.tier, "model": settings.backend(decision.tier).model,
                           "policy": decision.policy, "reason": decision.raw_value,
+                          "decision_model": decision.decision_model, "outcome": decision.outcome,
                           "fallback": decision.fallback_reason,
+                          "probability_event": decision.probability_event,
                           "probabilities": {k: round(v, 4) for k, v in decision.probabilities.items()},
                           "decision_ms": round(decision.duration_ms, 1),
                           "frontier_enabled": settings.frontier_enabled,

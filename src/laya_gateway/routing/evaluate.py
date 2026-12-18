@@ -14,6 +14,7 @@ from .admission import request_for
 from .comparison import Selection
 from .contracts import RoutingError, require_eligible
 from .factory import build
+from .nemotron import POLICY as NEMOTRON_POLICY
 
 
 async def collect(prompts, settings, *, max_decisions: int):
@@ -27,7 +28,8 @@ async def collect(prompts, settings, *, max_decisions: int):
             try:
                 decision = require_eligible(await router.decide(request), request)
                 # Decision call charges require observed usage and a sourced rate. No zero is invented.
-                zero_overhead = decision.policy.startswith('always-') or decision.policy == 'seeded-random'
+                zero_overhead = (decision.policy.startswith('always-') or
+                                 decision.policy in {'seeded-random', 'only-eligible-tier'})
                 selection = Selection(prompt.prompt_id, decision.policy, decision.tier,
                                       0.0 if zero_overhead else None, decision.duration_ms,
                                       'real_decision' if not zero_overhead else 'deterministic_local')
@@ -77,7 +79,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--policy', choices=('always-small','always-medium','always-frontier',
                         'seeded-random','distilbert','prompted-small','laya-choice',
-                        'laya-threshold','strands-decider'), required=True)
+                        'laya-threshold','strands-decider', NEMOTRON_POLICY), required=True)
     parser.add_argument('--manifest', type=Path, default=Path('runs/day2-manifest.jsonl'))
     parser.add_argument('--split', choices=('train','validation'), default='validation')
     parser.add_argument('--max-prompts', type=int, required=True)
