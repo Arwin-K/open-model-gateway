@@ -1,5 +1,11 @@
 # Evaluation workflow
 
+## Local release held-out protocol
+
+Ordinary `eval-run` accepts train and validation. The separate `scripts/heldout_local.py` entry point requires the explicit SHA-256 of a passing local freeze audit. It recomputes the audit from the frozen manifest, config, and development results before loading any test prompt for execution. It then checks the source commit, Ollama version, model digests, and DistilBERT artifact hashes. All test generation uses loopback Ollama with paid limits set to zero.
+
+The approved local audit requires classified coverage for both generation tiers. Parse errors count as classified completions and remain distinct from binary scores. The only reviewed exclusions are two repeated failures in the small-tier training data. The runner evaluates the frozen Nemotron-with-fallback policy, the existing DistilBERT cascade, and always-medium. It writes private decisions and generations incrementally to one run directory derived from the audit SHA-256. An existing final report closes that run directory to another execution. [Frozen config](../evidence/release-local-freeze-config-20261222.json) · [Audit](../evidence/release-local-freeze-audit-20261222.json) · [Ordered development input paths](../evidence/release-local-freeze-inputs-20261222.json)
+
 Run commands from the repository root. These steps separate offline preparation, real generation, private audit, and serving measurements.
 
 ## Prepare pinned sources and inspect splits

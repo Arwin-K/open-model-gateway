@@ -1,0 +1,90 @@
+{
+  "backend_descriptions": {
+    "medium": "local 7B",
+    "small": "local 1.5B"
+  },
+  "fallback_rules": "Route via Nemotron with trained DistilBERT fallback on invalid or failed decisions. Evaluate always-medium as the quality reference.",
+  "generation_settings": {
+    "medium": {
+      "fingerprint": "da4edb9bc2079db692cae675b7b6a0e7d01574f63c54c7bfc72bbef33a51263b",
+      "templates": {
+        "choice": "d4aa6df864bb36988debcb0b54a3351b6765f256b133a363b8fd5b21d6340b5a",
+        "code": "974c4f1702a027f6637858beb6da27678e20954e471db8d55ca9bf6e5899372d",
+        "math": "16dc85bcfc5c6903e5b1048379896cafb49456056838c26a0dae4bafafa2c579"
+      }
+    },
+    "small": {
+      "fingerprint": "da4edb9bc2079db692cae675b7b6a0e7d01574f63c54c7bfc72bbef33a51263b",
+      "templates": {
+        "choice": "d4aa6df864bb36988debcb0b54a3351b6765f256b133a363b8fd5b21d6340b5a",
+        "code": "974c4f1702a027f6637858beb6da27678e20954e471db8d55ca9bf6e5899372d",
+        "math": "16dc85bcfc5c6903e5b1048379896cafb49456056838c26a0dae4bafafa2c579"
+      }
+    }
+  },
+  "laya_gateway_questions": {
+    "laya": "validation comparison only",
+    "nemotron": "nemotron-routing-choice-v1"
+  },
+  "model_identities": {
+    "medium": {
+      "model": "qwen2.5:7b",
+      "revision": null
+    },
+    "small": {
+      "model": "qwen2.5:1.5b",
+      "revision": null
+    }
+  },
+  "note": "Historical development result rows had null revision fields. The current installed model digests are frozen separately in runtime.",
+  "profile": "local",
+  "router_artifact": "distilbert-success-sweep-everyday-20261130",
+  "router_preprocessing": "DistilBERT scores the newest user message. Nemotron takes the typed request text.",
+  "runtime": {
+    "distilbert_files": {
+      "model/config.json": "1a1148788c3dea773ff1a512b288ad73dd658c8fc18b7b7e148109b6913995b2",
+      "model/model.safetensors": "e8f0f77dc75fcdf9d9f60cebb0f336df33bff4bd2acfb3bc4db3d7c5d9f98340",
+      "model/tokenizer.json": "0d3aef594edd5f9b53e7f814277a9171dc70ff93eb66bda6e01f7aa53997d963",
+      "model/tokenizer_config.json": "8b54ad532ba293be69643d90fbdaa7f440e593d7f1798f83d750adaa9a1cd934",
+      "router.json": "dd9a666df8b71f2671f53c6f9a48e3b70a62f1f82ed9d44bc1267e2b7912f34a"
+    },
+    "model_digests": {
+      "medium": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "nemotron": "cc4c7d11b8877c6fbb2990b37b00b1ff17eff78f5605286560616eebfedbe698",
+      "small": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+    },
+    "ollama_version": "0.40.25"
+  },
+  "scoring_rules": "Use the frozen math, choice, and Docker code scorers. Report correct completions over the full split.",
+  "source_revision": "dedf52a6d8d16f4093fbade459074362af0d28d1",
+  "test_protocol": {
+    "max_requests": 1000,
+    "max_tokens": 20000000,
+    "output_tokens": 512,
+    "temperature": 0
+  },
+  "thresholds": {
+    "distilbert_target": "0.90",
+    "nemotron_min_probability": 0
+  },
+  "tokenizer_identities": {
+    "medium": "Ollama bundled tokenizer for 845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "nemotron": "Ollama bundled tokenizer for cc4c7d11b8877c6fbb2990b37b00b1ff17eff78f5605286560616eebfedbe698",
+    "small": "Ollama bundled tokenizer for 65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "training_exclusions": [
+    {
+      "outcome": "backend_error",
+      "prompt_id": "mbpp:573",
+      "reason": "real local generation failed on the documented original and retry runs",
+      "tier": "small"
+    },
+    {
+      "outcome": "evaluator_error",
+      "prompt_id": "mbpp:765",
+      "reason": "the Docker evaluation reached its timeout in the documented original and retry runs",
+      "tier": "small"
+    }
+  ],
+  "validation_report_sha256": "9d09d800da63dd106cc3db25cf2a4472b6a404ec6a43f9d39e398e25cacfab2c"
+}
