@@ -1,70 +1,56 @@
-# Open Local Model Routing
+# Open Model Gateway
 
-An open-source router that you run from your terminal. Choose NVIDIA Nemotron 3.5 Decision for model selection through local Ollama, with trained DistilBERT as the fallback, or run DistilBERT as the primary router. Local models generate answers through Ollama on loopback. A frontier model is eligible only when you enable it with your own key and spending caps. See the [routing guide](docs/ROUTER.md).
+A terminal application for routing prompts between local language models on Apple Silicon. It supports NVIDIA Nemotron 3.5 Decision through Ollama, a trained DistilBERT fallback, and an in-process Laya comparison. The research asks how much 7B model use a router can avoid while preserving answer quality.
 
-The research code also contains benchmark preparation and scoring, fixed and random baselines, prompted-router comparisons, DistilBERT training/fallback support, verification and cache experiments, and Colab serving experiments. Prior Jev-based service and gateway runs are retained as historical evidence; they do not describe the current interactive runtime.
+## What the benchmark found
 
-## Quick start on Mac
+On 500 validation prompts, Nemotron made all 500 decisions and selected the local 1.5B model 497 times. It achieved **326/500 correct completions (65.2%)**. Always using the 7B model achieved **402/500 (80.4%)**. The configured DistilBERT cascade matched the 7B baseline and also selected it for every prompt. [Technical report](docs/TECHNICAL_REPORT.md) · [Validation data and confidence intervals](evidence/release-router-validation-20261222.json)
 
-Install Python 3.11–3.14, `uv`, and [Ollama](https://docs.ollama.com/). Download the configured local generation models if needed.
+![Correct completion rates for seven policies across 500 matched validation prompts](docs/figures/routing-validation.png)
 
-```bash
-make setup-test
-make verify
-make laya-config
-make setup-laya
-```
+## Try it on a Mac
 
-Review `.env.laya` before use. Defaults point to Ollama at `127.0.0.1:11434`, select the trained keep-or-escalate router (`success-cascade`, kept-accuracy target 0.90), and leave the frontier model disabled, so no paid-provider calls are made.
+Install Python 3.11–3.14, `uv`, and [Ollama](https://docs.ollama.com/). Start Ollama locally and run from a checkout:
 
 ```bash
-make doctor-local
-make route PROMPT='Prove the twin prime conjecture'      # where it would go and why, no generation
-make chat  PROMPT='What is 7 times 8?' MODEL=auto        # route, then answer; route printed to stderr
-make ui                                                  # interactive terminal chat; every message routed
+uv sync --locked --extra ui
+ollama pull qwen2.5:1.5b
+uv run --locked laya-gateway chat --model small --no-web 'What is 7 times 8?'
 ```
 
-`MODEL` can be `auto`, `small`, `medium`, or `frontier`. In `auto` mode the router keeps the prompt on the cheapest local model that clears its threshold, and otherwise escalates to your frontier model if one is enabled (see [docs/ROUTER.md](docs/ROUTER.md)). The router artifact lives in ignored `runs/`; a fresh checkout must train and export its own for the models it uses. The earlier zero-shot Laya policy remains available as `LAYA_GATEWAY_ROUTER_POLICY=laya-choice`. No CLI command starts a server or exposes a port.
-
-To make Nemotron the primary selector, use an Ollama release supporting this model (`v0.40.23` introduced support), pull `nemotron-3.5-decision:8b-nvfp4`, and set `LAYA_GATEWAY_ROUTER_POLICY=nemotron-decision` in `.env.laya`. Keep the trained DistilBERT artifact configured for fallback. [Setup and verification](docs/ROUTER.md#use-nemotron-35-decision).
-
-Equivalent direct commands after setup:
+For automatic model selection, use Ollama 0.40.23 or a later compatible release and pull the 7B generator and Nemotron weights:
 
 ```bash
-set -a; source .env.laya; set +a
-.venv-laya/bin/laya-gateway doctor
-.venv-laya/bin/laya-gateway chat --model auto 'Explain how model routing works'
+ollama pull qwen2.5:7b
+ollama pull nemotron-3.5-decision:8b-nvfp4
+export LAYA_GATEWAY_ROUTER_POLICY=nemotron-decision
+export LAYA_GATEWAY_WEB=off
+uv run --locked laya-gateway route 'What is 7 times 8?'
+uv run --locked laya-gateway chat --show-route 'What is 7 times 8?'
+uv run --locked --extra ui laya-gateway ui
 ```
 
-## Evaluation
+The route output shows the selected generator and the policy that made the choice. For the trained fallback, install the pinned native inference dependencies and point `LAYA_GATEWAY_ROUTER_ARTIFACT` at an exported DistilBERT artifact compatible with your generation models. The artifact is built locally using the training recipe and stored under ignored `runs/`. Frontier generation requires explicit credentials, pricing, and spending limits. [Router settings, fallback, and training](docs/ROUTER.md)
 
-The benchmark tooling is separate from interactive chat. It prepares the frozen dataset manifest, runs explicitly bounded evaluations, and reports saved observations:
+## Reproduce the research
+
+The frozen benchmark has **2,500 prompts** from GSM8K, MMLU, and sanitized MBPP, with 1,500 training, 500 validation, and 500 held-out IDs. The checkout contains the metadata index. The preparation command reconstructs the private manifest from pinned snapshots.
 
 ```bash
 uv sync --locked --extra evaluation --extra test
-uv run laya-gateway eval-prepare
-uv run laya-gateway eval-run --split validation --tier small --tier medium \
+uv run --locked --extra evaluation laya-gateway eval-prepare
+uv run --locked laya-gateway eval-run --split validation --tier small --tier medium \
   --max-prompts 1 --max-requests 2 --max-tokens 10000 --output-tokens 32 --concurrency 1
 ```
 
-Paid tiers remain disabled unless a provider credential, model, sourced rates, and positive run/request/token/USD limits are configured and explicitly enabled. Do not use held-out test data for tuning. See [evaluation workflow](docs/EVALUATION_WORKFLOW.md), [architecture](docs/ARCHITECTURE.md), [status](docs/STATUS.md), and [experiment ledger](docs/EXPERIMENTS.md).
+Run `make verify` for offline tests and `make build` for a source archive and wheel. Benchmark code evaluation uses Docker. The Colab notebooks cover DistilBERT training and vLLM experiments on NVIDIA GPUs. [Evaluation workflow](docs/EVALUATION_WORKFLOW.md) · [Colab notebooks](notebooks/README.md) · [Engineering status](docs/STATUS.md)
 
-## Current evidence and limitations
+## Project map
 
-The repository contains a frozen 2,500-prompt benchmark index and historical real small/medium generation observations. Those records are not results from the current in-process Laya router. On 2026-11-28 the complete CLI chat path (Laya decision on MPS, then local Ollama generation) returned real answers on the Mac; this is a smoke check only. On 2026-11-29 the pinned Laya `laya-choice` router was evaluated on all train and validation prompts without generation: it chose medium for 499/500 validation prompts, so its routed outcomes equal always-medium, and its medium probability did not rank small-tier failures above chance (validation AUC 0.48). Its per-tier success questions were also uninformative: they rated small above medium on 482/500 prompts and were worse calibrated than a constant base rate. The off-the-shelf checkpoint therefore gives no useful routing signal here ([choice audit](evidence/day12/laya-choice-routing-audit-20261129.json), [success audit](evidence/day12/laya-success-probe-audit-20261129.json)). On 2026-11-30, Laya 0.5.7's open vega engine with heads fit on train outcomes did rank validation prompts usefully (small-success AUC 0.69, medium 0.76), but it captures only a small part of the available routing gain. It runs in an isolated experiment environment, not the CLI ([fitted audit](evidence/day13/laya-vega-fitted-audit-20261130.json)). Under the pre-registered goal of keeping prompts off a user's paid frontier API, a fine-tuned DistilBERT success classifier ties those heads at about 10 ms per decision. Thresholds chosen on train kept 72% of validation prompts on the local 7B model at 91% accuracy ([comparison](evidence/day13/router-risk-coverage-20261130.json), [thresholds](evidence/day13/router-threshold-transfer-20261130.json)). No paid model calls or external publishing are part of the default workflow.
-
-Code evaluation uses a Docker sandbox; containers reduce risk but are not an absolute security boundary. Colab notebooks are experiments, not permanent service dependencies. Historical deployment and API artifacts are not the current application interface.
-
-## Repository layout
-
-```text
-src/laya_gateway/       Native Laya runtime, CLI chat, routing, evaluation, cache, and verifier code
-tests/                  Offline checks
-config/                 Example environment profiles without secrets
-notebooks/              Colab GPU and model experiments
-scripts/                Data preparation, audits, and local research utilities
-docs/                   Architecture, methods, decisions, status, and experiment records
-evidence/               Sanitized historical engineering outputs
-runs/                   Ignored local evaluation outputs
-data/                   Benchmark index and source snapshots
-```
+| Path | Contents |
+| --- | --- |
+| [`src/laya_gateway`](src/laya_gateway) | CLI, routing, verification, caching, and evaluation |
+| [`tests`](tests) and [`.github/workflows`](.github/workflows) | Offline regression and packaging checks |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | CLI request flow and research boundaries |
+| [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) and [`evidence`](evidence) | Run conditions, raw measurements, and historical results |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | Earlier HTTP gateway, deployment, and Jev research |

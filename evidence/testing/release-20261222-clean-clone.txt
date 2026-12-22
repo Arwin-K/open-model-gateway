@@ -1,0 +1,101 @@
+Local run artifact. Project path redacted and console whitespace normalized for publication.
+SHA-256 of original private console output: 236f224fb7fdf178d45135639c08daae1684cd51fe6214131f4288e6eb64416d
+
+dc45d3db3aa830300db9ee91113dea8324ee0d13
+uv sync --locked --extra test --extra ui
+Using CPython 3.14.5 interpreter at: /opt/homebrew/opt/python@3.14/bin/python3.14
+Creating virtual environment at: .venv
+Resolved 112 packages in 3ms
+   Building laya-gateway @ file:///private/tmp/research2-wheel.0ocRa4/source
+      Built laya-gateway @ file:///private/tmp/research2-wheel.0ocRa4/source
+Prepared 2 packages in 542ms
+Installed 24 packages in 58ms
+ + annotated-types==0.8.0
+ + anyio==4.15.1
+ + certifi==2026.10.23
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + idna==3.20
+ + iniconfig==2.3.1
+ + laya-gateway==0.1.0 (from file:///private/tmp/research2-wheel.0ocRa4/source)
+ + linkify-it-py==2.2.0
+ + markdown-it-py==4.3.0
+ + mdit-py-plugins==0.7.0
+ + mdurl==0.1.2
+ + packaging==26.3
+ + platformdirs==4.14.9
+ + pluggy==1.7.0
+ + pydantic==2.14.1
+ + pydantic-core==2.50.1
+ + pygments==2.21.0
+ + pytest==9.1.1
+ + rich==15.0.0
+ + textual==8.2.8
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+.venv/bin/python -m compileall -q src load scripts tests
+.venv/bin/python -m pytest -q
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+...............s........................................................ [ 74%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+288 passed, 1 skipped in 5.21s
+uv build
+Building source distribution...
+Building wheel from source distribution...
+Successfully built dist/laya_gateway-0.1.0.tar.gz
+Successfully built dist/laya_gateway-0.1.0-py3-none-any.whl
+Using CPython 3.14.5 interpreter at: /opt/homebrew/opt/python@3.14/bin/python3.14
+Creating virtual environment at: /tmp/research2-wheel.0ocRa4/installed
+Activate with: source /tmp/research2-wheel.0ocRa4/installed/bin/activate
+Using Python 3.14.5 environment at: /private/tmp/research2-wheel.0ocRa4/installed
+Resolved 12 packages in 314ms
+Prepared 4 packages in 295ms
+Installed 12 packages in 13ms
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + idna==3.22
+ + laya-gateway==0.1.0 (from file:///private/tmp/research2-wheel.0ocRa4/source/dist/laya_gateway-0.1.0-py3-none-any.whl)
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+Using Python 3.14.5 environment at: /private/tmp/research2-wheel.0ocRa4/installed
+Checked 12 packages in 1ms
+All installed packages are compatible
+usage: laya-gateway [-h]
+                    {doctor,chat,ui,route,smoke,eval-prepare,eval-run,eval-report,eval-audit,eval-serving} ...
+
+Local model routing and chat
+
+positional arguments:
+  {doctor,chat,ui,route,smoke,eval-prepare,eval-run,eval-report,eval-audit,eval-serving}
+    doctor              check configuration and backends
+    chat                route and generate one local response
+    ui                  interactive terminal chat that routes every message
+                        (needs the ui extra)
+    route               show where auto routing would send a prompt, without
+                        generating
+    smoke               send one bounded local chat request
+    eval-prepare        download pinned benchmark snapshots and freeze
+                        manifest
+    eval-run            bounded development tier evaluation
+    eval-report         report saved quality observations
+    eval-audit          export private pending-review CSV
+    eval-serving        bounded client streaming baseline
+
+options:
+  -h, --help            show this help message and exit
+gsm8k-train.jsonl 7473
+mmlu-test.jsonl 14042
+mbpp-sanitized.jsonl 427
+split assignment unchanged from <project-checkout>/runs/day2-manifest.jsonl
+manifest 2500
+7709825b6f2c8b47794e65244dd9f6e10e34eedc0f65fa6e04588c8a5c36ad90  /tmp/research2-wheel.0ocRa4/source/dist/laya_gateway-0.1.0-py3-none-any.whl
+222911d74dfc5caafd55a429cf3bb8cdf3227fb4f4bc25f0253f29d9e6a30db8  /tmp/research2-wheel.0ocRa4/source/dist/laya_gateway-0.1.0.tar.gz

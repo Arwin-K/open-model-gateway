@@ -19,7 +19,7 @@ make route PROMPT='What is 7 times 8?'
 
 Nemotron scores eligible generation tiers through Ollama at `127.0.0.1:11434`. The route output identifies the model that made the decision, the selected tier, the probability event, and any fallback reason. `doctor` checks whether the tag is installed and whether DistilBERT can load. A route displaying `"policy": "nemotron-decision"` confirms an actual Nemotron decision. With only one eligible generation tier, the CLI can select it directly.
 
-DistilBERT takes over on a timeout, failed request, invalid decision, or choice probability below `LAYA_GATEWAY_NEMOTRON_MIN_PROBABILITY`. The cutoff defaults to `0`. Nemotron's choice probability measures its preference among the offered tiers. The DistilBERT thresholds below use per-generator estimates of answer correctness. Live Mac inference and routing quality for Nemotron are pending. The CLI's existing frontier setup and spending limits apply to both policies.
+DistilBERT takes over on a timeout, failed request, invalid decision, or choice probability below `LAYA_GATEWAY_NEMOTRON_MIN_PROBABILITY`. The cutoff defaults to `0`. Nemotron's choice probability measures its preference among the offered tiers. The DistilBERT thresholds below use per-generator estimates of answer correctness. On the Mac, Nemotron and the fallback both ran through this CLI flow. On matched validation prompts, Nemotron routed 497/500 prompts to the small model and scored 326/500 correct completions, compared with 402/500 on the 7B baseline. The CLI's existing frontier setup and spending limits apply to both policies. [Mac smoke](../evidence/testing/release-20261222-nemotron-mac-smoke.txt) · [Validation comparison](TECHNICAL_REPORT.md#results)
 
 ## How DistilBERT makes a decision
 
