@@ -1,5 +1,7 @@
 # Reproduce this checkpoint
 
+This page describes the historical HTTP gateway checkpoint. For the current CLI, follow the [README](../README.md) and [evaluation workflow](EVALUATION_WORKFLOW.md).
+
 ## Clean Mac checkout
 
 Use Python 3.11–3.14. A fresh checkout needs network access to install Python dependencies and, for the full evaluation, to download pinned source datasets. The application itself has no CUDA dependency.
