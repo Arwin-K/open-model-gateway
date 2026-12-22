@@ -63,10 +63,8 @@ def _select_prompts(path, split, max_prompts, tasks=None, prompt_ids=None):
 
 def execute(args):
     if args.command=='eval-prepare':
-        import sys
-        from runpy import run_path
-        sys.argv=['prepare_day2.py']+(['--offline'] if getattr(args,'offline',False) else [])+(['--previous',args.previous] if getattr(args,'previous',None) else [])
-        run_path('scripts/prepare_day2.py',run_name='__main__')
+        from .prepare import prepare
+        prepare(offline=args.offline, previous=args.previous)
         return 0
     if args.command=='eval-run':
         prompts=_select_prompts(MANIFEST,args.split,args.max_prompts,getattr(args,'task',None),getattr(args,'prompt_id',None))
