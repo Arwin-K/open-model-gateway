@@ -21,6 +21,8 @@ def test_offline_replay_preserves_missing_coverage(tmp_path):
 def test_seeded_baseline_order_is_stable():
     p=prompt('validation')
     assert baselines([p],seed=8)==baselines([p],seed=8)
+    local = baselines([p], seed=8, tiers=('small', 'medium'))
+    assert len(local) == 3 and all(item.tier in {'small', 'medium'} for item in local)
 
 
 def test_saved_decision_replaces_generated_baseline_once():
@@ -44,3 +46,17 @@ def test_parse_errors_reduce_completion_rate_but_not_binary_accuracy_denominator
     assert report['parse_errors'] == 1
     assert report['scored_accuracy'] is None
     assert report['correct_completion_rate'] == 0
+
+
+def test_comparison_reports_fallback_and_latency_even_if_answer_is_missing():
+    from dataclasses import replace
+
+    p = prompt('validation')
+    second = p.model_copy(update={'prompt_id': 'other'})
+    selection = Selection('p', 'nemotron-fallback', 'small', decision_duration_ms=10, used_fallback=True)
+    report, = compare([p, second], [], [selection, replace(
+        selection, prompt_id='other', tier='medium', decision_duration_ms=30, used_fallback=False)])
+    assert report['tier_counts'] == {'small': 1, 'medium': 1, 'frontier': 0}
+    assert report['fallback_selections'] == 1 and report['missing_result'] == 2
+    assert report['decision_latency_samples'] == 2
+    assert report['decision_p50_ms'] == 20 and report['decision_p95_ms'] == 30
