@@ -1,5 +1,11 @@
 # Observed environments
 
+## Release verification — 2026-12-22 America/Toronto
+
+Updated local Ollama from 0.40.16 to 0.40.25 using the signed macOS distribution. Existing Qwen and phi4 model tags remained installed. The new `nemotron-3.5-decision:8b-nvfp4` download reports 7.2 GB on disk and 7.1 GB loaded on GPU. The smoke also observed `qwen2.5:1.5b` at 1.2 GB loaded on GPU. DistilBERT used Apple MPS. A separate loopback instance of the preserved 0.40.16 runtime resumed the version-pinned output-cap work. The Docker sandbox used engine 29.6.2 and the existing pinned Python image. [Mac smoke](../evidence/testing/release-20261222-nemotron-mac-smoke.txt)
+
+The local cache pilot ran with MiniLM revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, Sentence Transformers 5.7.0, FAISS CPU 1.15.1, Torch 2.14.1, and Laya 0.5.2. The clean-build check used Python 3.14.5 and verified the wheel in a separate environment. [Cache pilot](../evidence/release-execution-pilot-20261222.json) · [Build evidence](../evidence/testing/release-20261222-clean-clone.txt)
+
 ## Nemotron CLI preflight — 2026-12-18 America/Toronto
 
 The installed Ollama client reported v0.40.16 and no reachable instance. The CLI's model checks also returned `ConnectError` on loopback. The existing `.venv-laya` loaded the `distilbert-success-sweep-everyday-20261130` artifact on CPU in this shell. Ollama v0.40.23 introduced Nemotron 3.5 Decision support. Its Apple Silicon tag is `nemotron-3.5-decision:8b-nvfp4`, listed at 7.2 GB on disk. Mac model residency and cold/warm Nemotron routing latency remain unmeasured. [Raw Mac preflight](../evidence/testing/nemotron-cli-mac-20261218.txt), [Ollama release notes](https://github.com/ollama/ollama/releases/tag/v0.40.23), [Ollama model tag](https://ollama.com/library/nemotron-3.5-decision:8b-nvfp4).

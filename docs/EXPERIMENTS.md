@@ -1,5 +1,13 @@
 # Experiment evidence
 
+## Mac release validation and cache pilot — 2026-12-22 America/Toronto
+
+Run `release-router-validation-20261222` joined 500 live Nemotron decisions and 500 live DistilBERT decisions to matching saved 512-token generator observations, with older prompted and Laya decisions and local fixed/random baselines. Nemotron achieved 326/500 correct completions, always-medium 402/500, and two-tier random 360/500. Nemotron decision p50/p95 was 1,059.8/1,593.5 ms in its 500-request run. The public report includes all input hashes, calibration events and intervals. [Benchmark results](../evidence/release-router-validation-20261222.json)
+
+Run `release-20261222-execution-pilot-r2` used 12 versioned development cases and pilot thresholds of cosine 0.75 for retrieval and 0.50 for verification. The same Qwen backend generated fallback answers across all modes. Disabled, similarity-only, and verified cache returned 10, 9, and 11 correct short answers out of 12. Similarity-only reused four answers, two harmful. Verified reuse kept two correct paraphrases and rejected two near misses. In the cascade, eight requests returned the reference answer, one returned a different answer, and three yielded no accepted response. These pilot thresholds were not selected for deployment. [Execution evidence](../evidence/release-execution-pilot-20261222.json)
+
+The frozen local held-out release uses 1,498 classified small-tier training rows, all 1,500 medium-tier training rows, and all 500 classified validation rows per tier. The two documented small-tier training exclusions persisted on the targeted retry. The audit pins the manifest, generator inputs, model digests, and router artifact before held-out execution. [Freeze audit](../evidence/release-local-freeze-audit-20261222.json) · [Frozen configuration](../evidence/release-local-freeze-config-20261222.json)
+
 ## Nemotron CLI and live fallback smoke — 2026-12-18 America/Toronto
 
 Run `nemotron-cli-mac-20261218` checked the CLI policy on one synthetic prompt (`What is 7 times 8?`) with web and frontier disabled. Ollama returned a connection error and did not produce a Nemotron decision. The trained CPU DistilBERT fallback returned `P(medium correct)=0.9056`, above its artifact threshold of `0.7726054721082817`, and selected `qwen2.5:7b`. The observed decision duration of `6633.4 ms` includes the primary failure and cold fallback load. The route command did not run a generator. `doctor` reported the fallback available and exited 1 because the Ollama checks failed.
