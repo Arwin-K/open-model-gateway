@@ -123,3 +123,13 @@ def test_local_freeze_counts_parse_errors_and_requires_every_local_outcome(tmp_p
     results.write_text(''.join(json.dumps(row) + '\n' for row in rows))
     incomplete = audit(manifest, [results], config)
     assert not incomplete['ready_for_test'] and incomplete['coverage_shortfalls'] == ['validation/medium']
+    rows[-1]['outcome'] = 'parse_error'
+    rows[-2]['outcome'] = 'backend_error'
+    results.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+    metadata['training_exclusions'] = [{'tier':'medium','prompt_id':'train','outcome':'backend_error',
+                                        'reason':'repeated backend failure'}]
+    config.write_text(json.dumps(metadata))
+    assert audit(manifest, [results], config)['ready_for_test']
+    metadata['training_exclusions'][0]['outcome'] = 'evaluator_error'
+    config.write_text(json.dumps(metadata))
+    assert not audit(manifest, [results], config)['ready_for_test']
