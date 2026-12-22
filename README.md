@@ -1,5 +1,7 @@
 # Open Model Gateway
 
+[![Offline regression](https://github.com/Arwin-K/open-model-gateway/actions/workflows/offline.yml/badge.svg)](https://github.com/Arwin-K/open-model-gateway/actions/workflows/offline.yml)
+
 A terminal application for routing prompts between local language models on Apple Silicon. It supports NVIDIA Nemotron 3.5 Decision through Ollama, a trained DistilBERT fallback, and an in-process Laya comparison. The research asks how much 7B model use a router can avoid while preserving answer quality.
 
 ## What the benchmark found
@@ -31,6 +33,13 @@ uv run --locked --extra ui laya-gateway ui
 ```
 
 The route output shows the selected generator and the policy that made the choice. For the trained fallback, install the pinned native inference dependencies and point `LAYA_GATEWAY_ROUTER_ARTIFACT` at an exported DistilBERT artifact compatible with your generation models. The artifact is built locally using the training recipe and stored under ignored `runs/`. Frontier generation requires explicit credentials, pricing, and spending limits. [Router settings, fallback, and training](docs/ROUTER.md)
+
+The Mac smoke produced this route and answer:
+
+```text
+route: small (qwen2.5:1.5b) via nemotron-decision in 846 ms: Nemotron chose small (choice probability 0.999)
+The product of 7 times 8 is 56.
+```
 
 ## Reproduce the research
 
