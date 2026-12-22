@@ -2,6 +2,8 @@ name: Offline regression
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   offline:
     runs-on: ubuntu-latest
@@ -21,3 +23,12 @@ jobs:
         run: make test
       - name: Build package
         run: make build
+      - name: Smoke-test the installed wheel
+        run: |
+          wheel_env="$RUNNER_TEMP/laya-gateway-wheel"
+          uv venv "$wheel_env"
+          uv pip install --python "$wheel_env/bin/python" dist/*.whl
+          uv pip check --python "$wheel_env/bin/python"
+          cd "$RUNNER_TEMP"
+          "$wheel_env/bin/laya-gateway" --help
+          "$wheel_env/bin/laya-gateway" eval-prepare --help
