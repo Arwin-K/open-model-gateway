@@ -63,6 +63,13 @@ class RunBudget:
 async def evaluate_one(prompt, tier, run_id, settings, transport, budget, limits, paid_enabled=False, executor=None):
     if prompt.split == 'test':
         raise PermissionError('test split locked')
+    return await _evaluate_one(prompt, tier, run_id, settings, transport, budget, limits, paid_enabled, executor)
+
+
+async def _evaluate_one(prompt, tier, run_id, settings, transport, budget, limits, paid_enabled=False, executor=None):
+    # Held-out research calls this primitive only after independently validating its frozen local plan.
+    if prompt.split == 'test' and tier not in ('small', 'medium'):
+        raise PermissionError('held-out generation is local-only')
     if tier=='frontier' and (not paid_enabled or not settings.frontier_enabled or limits.max_usd <= 0):
         raise PermissionError('paid frontier requires explicit enablement, credentials, rates and positive caps')
     backend=settings.backend(tier)

@@ -21,6 +21,13 @@ def audit(manifest: Path, results: list[Path], freeze_config: Path) -> dict:
         raise ValueError('freeze profile must be local or three-tier')
     tiers = PROFILES[profile]
     missing = [key for key in REQUIRED if not config.get(key)]
+    exclusions = {}
+    for entry in config.get('training_exclusions', []):
+        key = (entry['tier'], entry['prompt_id'])
+        if (profile != 'local' or key in exclusions or entry['tier'] not in tiers or not entry['reason']
+                or entry['outcome'] not in {'backend_error', 'evaluator_error'}):
+            raise ValueError('invalid local training exclusion')
+        exclusions[key] = entry
     split_ids = {'train': set(), 'validation': set(), 'test': set()}
     for line in manifest.read_text().splitlines():
         row = json.loads(line)
@@ -30,6 +37,7 @@ def audit(manifest: Path, results: list[Path], freeze_config: Path) -> dict:
     model_settings = {tier: set() for tier in tiers}
     templates = {tier: {} for tier in tiers}
     incompatible = []
+    verified_exclusions = set()
     for path in results:
         for line in path.read_text().splitlines():
             row = json.loads(line)
@@ -44,6 +52,9 @@ def audit(manifest: Path, results: list[Path], freeze_config: Path) -> dict:
                 incompatible.append('unknown tier or nonreal observation')
                 continue
             tier = row['tier']
+            exclusion = exclusions.get((tier, row['prompt_id']))
+            if split == 'train' and exclusion and row.get('outcome') == exclusion['outcome']:
+                verified_exclusions.add((tier, row['prompt_id']))
             scored = row.get('score') is not None and row.get('outcome') in ('correct', 'incorrect')
             if scored:
                 coverage[(split, tier)].add(row['prompt_id'])
@@ -54,6 +65,11 @@ def audit(manifest: Path, results: list[Path], freeze_config: Path) -> dict:
                 task_templates = templates[tier].setdefault(row.get('task'), set())
                 task_templates.add(row.get('template_fingerprint'))
     needed = {f'{split}/{tier}': len(split_ids[split]) for split in ('train', 'validation') for tier in tiers}
+    for tier, prompt_id in exclusions:
+        if (tier, prompt_id) not in verified_exclusions or prompt_id in classified['train', tier]:
+            incompatible.append(f'unsubstantiated training exclusion: {tier}/{prompt_id}')
+        else:
+            needed[f'train/{tier}'] -= 1
     observed = {key: len(coverage[tuple(key.split('/'))]) for key in needed}
     eligible = {key: len(classified[tuple(key.split('/'))]) for key in needed}
     short = [key for key in needed if eligible[key] < needed[key]]
@@ -95,7 +111,8 @@ def audit(manifest: Path, results: list[Path], freeze_config: Path) -> dict:
     if profile == 'local':
         del report['required_scored_observations']
         report.update(schema='laya.day6.freeze_audit.v2', profile=profile,
-                      required_classified_observations=needed, classified_observations=eligible)
+                      required_classified_observations=needed, classified_observations=eligible,
+                      training_exclusions=list(exclusions.values()))
     return report
 
 
