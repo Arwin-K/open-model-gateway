@@ -117,14 +117,16 @@ def test_cap_pack_needs_passed_rechecks_and_a_redo_for_every_cut_off_answer(tmp_
     def write(path, rows):
         (tmp_path / path).write_text('\n'.join(json.dumps(r) for r in rows))
 
-    write('runs/everyday-manifest-r.jsonl', [{'prompt_id': p} for p in 'abc'])
+    write('runs/everyday-manifest-r.jsonl', [{'prompt_id': p, 'split': split}
+                                             for p, split in zip('abc', ('train','validation','test'))])
     for tier, model in models.items():  # 'b' was cut off for both tiers, 'c' only for small
         write(f'runs/everyday-answers-{tier}-r.jsonl', [
             {'prompt_id': p, 'status': 'ok', 'model': model, 'max_tokens': 256,
              'finish_reason': 'length' if p == 'b' or (p == 'c' and tier == 'small') else 'stop'} for p in 'abc'])
-    write('runs/everyday-judgments-colab-r.jsonl', [{'prompt_id': 'a'}])
-    write('runs/day2-manifest.jsonl', [{}])
-    write('runs/t.jsonl', [{}])
+    write('runs/everyday-judgments-colab-r.jsonl', [{'prompt_id': 'a'}, {'prompt_id':'c'}])
+    write('runs/day2-manifest.jsonl', [{'prompt_id':'benchmark-dev','split':'train'},
+                                       {'prompt_id':'benchmark-heldout','split':'test'}])
+    write('runs/t.jsonl', [{'prompt_id':'benchmark-dev','split':'train'}])
     monkeypatch.setattr(colab, 'git', lambda *a: b'' if a[0] == 'status' else b'rev\n' if a[0] == 'rev-parse' else b'src')
     monkeypatch.setattr(colab, 'ollama_facts', lambda url: ('0.40.16', {m: 'sha256:' + m for m in
                                                                         ('qwen2.5:1.5b', 'qwen2.5:7b', 'phi4:14b')}))
@@ -148,3 +150,10 @@ def test_cap_pack_needs_passed_rechecks_and_a_redo_for_every_cut_off_answer(tmp_
     assert index['redo_counts'] == {'small': 2, 'medium': 1} and index['mac_judgments'] is None
     assert index['answers'] == ['runs/everyday-answers-small-cap.jsonl', 'runs/everyday-answers-medium-cap.jsonl']
     assert {'runs/everyday-judgments-colab-r.jsonl', 'runs/everyday-answers-small-r.jsonl'} <= set(files)
+    colab.main([*cmd, '--development-only', '--output', 'runs/dev.zip'])
+    index, files = colab.read_zip(tmp_path / 'runs/dev.zip', colab.BUNDLE_KIND, ('runs/', 'scripts/'))
+    assert index['development_only'] and index['prompts'] == 2
+    assert index['redo_counts'] == {'small':1,'medium':1}
+    jsonl = (json.loads(line) for name, data in files.items() if name.endswith('.jsonl')
+             for line in data.splitlines())
+    assert not any(row['prompt_id'] in {'c','benchmark-heldout'} for row in jsonl)

@@ -42,6 +42,10 @@ def read_jsonl(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
 
 
+def jsonl_bytes(rows):
+    return ''.join(json.dumps(row, ensure_ascii=False, sort_keys=True) + '\n' for row in rows).encode()
+
+
 def safe_name(name, prefixes):
     parts = PurePosixPath(name).parts
     return not PurePosixPath(name).is_absolute() and '..' not in parts and name.startswith(tuple(prefixes))
@@ -113,7 +117,17 @@ def pack(args):
     answers = ({tier: Path(f'runs/everyday-answers-{tier}-{cap_run}.jsonl') for tier in TIER_MODELS}
                if cap_run else base_answers)
     manifest = read_jsonl(manifest_path)
-    rows = {tier: read_jsonl(path) if path.exists() else [] for tier, path in answers.items()}
+    if args.development_only:
+        manifest = [row for row in manifest if row['split'] in ('train', 'validation')]
+        if not manifest:
+            raise ValueError('development bundle requires train or validation prompts')
+    manifest_ids = {row['prompt_id'] for row in manifest}
+
+    def everyday_rows(path):
+        rows = read_jsonl(path) if path.exists() else []
+        return [row for row in rows if row['prompt_id'] in manifest_ids] if args.development_only else rows
+
+    rows = {tier: everyday_rows(path) for tier, path in answers.items()}
     cap_meta = {}
     if cap_run:
         rechecks = {tier: Path(f'evidence/everyday-cap-recheck-{tier}-{cap_run}.json') for tier in TIER_MODELS}
@@ -123,7 +137,7 @@ def pack(args):
         caps = {r['max_tokens'] for rs in rows.values() for r in rs if r.get('status') == 'ok'}
         if len(caps) != 1:
             raise SystemExit(f'redone answers must share one cap; found {sorted(caps)}')
-        redo = {tier: cut_off(read_jsonl(path)) for tier, path in base_answers.items()}
+        redo = {tier: cut_off(everyday_rows(path)) for tier, path in base_answers.items()}
         manifest_for_gaps = {tier: [r for r in manifest if r['prompt_id'] in redo[tier]] for tier in TIER_MODELS}
         gaps = {tier: answer_gaps(manifest_for_gaps[tier], {tier: rows[tier]})[tier] for tier in TIER_MODELS}
         recheck = {t: json.loads(p.read_text()) for t, p in rechecks.items()}
@@ -151,7 +165,15 @@ def pack(args):
     elif args.mac_judgments.exists():
         data.append(args.mac_judgments)
     for path in data:
-        files[path.as_posix()] = path.read_bytes()
+        if not args.development_only:
+            packaged = path.read_bytes()
+        elif path in args.train_results:
+            packaged = jsonl_bytes(row for row in read_jsonl(path) if row['split'] == 'train')
+        elif path == Path('runs/day2-manifest.jsonl'):
+            packaged = jsonl_bytes(row for row in read_jsonl(path) if row['split'] in ('train', 'validation'))
+        else:
+            packaged = jsonl_bytes(everyday_rows(path))
+        files[path.as_posix()] = packaged
     version, digests = ollama_facts(args.ollama_url)
     needed = [*TIER_MODELS.values(), args.judge_model]
     missing = [m for m in needed if m not in digests]
@@ -163,6 +185,7 @@ def pack(args):
             'judge_model': args.judge_model, 'tier_models': TIER_MODELS,
             'train_results': [p.as_posix() for p in args.train_results],
             'mac_judgments': args.mac_judgments.as_posix() if not cap_run and args.mac_judgments.exists() else None,
+            'development_only': args.development_only,
             'answers': [p.as_posix() for p in answers.values()],
             'prompts': len(manifest), 'unanswered': unanswered, **cap_meta}
     write_zip(args.output, files, meta)
@@ -214,6 +237,7 @@ def main(argv=None):
     p.add_argument('--mac-judgments', type=Path, default=None)
     p.add_argument('--judge-model', default='phi4:14b')
     p.add_argument('--cap-run', help='output-cap experiment run whose redone answers to pack')
+    p.add_argument('--development-only', action='store_true', help='omit held-out prompts, answers, and grades')
     p.add_argument('--base-judgments', type=Path, default=None,
                    help='Colab grades of the --everyday-run answers (default runs/everyday-judgments-colab-<run>.jsonl)')
     p.add_argument('--ollama-url', default='http://127.0.0.1:11434')

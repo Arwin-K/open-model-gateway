@@ -26,6 +26,8 @@ Two older notebooks were removed on 2026-12-05 and stay in Git history:
 
 Import it with `make everyday-colab-import RESULTS=<zip>`, then run `make export-everyday-router` and `make everyday-router-eval`. Ollama stays on loopback inside the runtime. The notebook does not provision compute or call paid services.
 
+For the resumed cap experiment, use `scripts/everyday_colab.py pack --cap-run cap1024-20261205 --development-only` with the normal training inputs and `--ollama-url` set to the preserved 0.40.16 loopback instance. The bundle includes no held-out prompts, answers, or grades. The notebook uses the first 30 supplied development prompts for its 54-of-60 agreement gate.
+
 ## vLLM throughput and latency on a Colab T4
 
 `vllm_t4_benchmark.ipynb` is a self-contained measurement run, needing no source upload, for one question: how fast does vLLM serve Qwen 2.5 on the GPU Colab assigns? A free T4 is enough.
