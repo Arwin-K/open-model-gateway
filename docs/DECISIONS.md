@@ -8,6 +8,10 @@ Record actual decisions, context, alternatives, evidence, affected code/configur
 - Evaluate Nemotron's typed choice at its shipped zero cutoff and DistilBERT at its existing 0.90 target. Compare them with always-small, always-medium, seeded-random, and the existing prompted-small and Laya decision runs. Report the older runs with their own runtime and version. Validate choice probabilities against the cheapest successful local tier on prompts with a known such tier. Validate DistilBERT against each generator's externally scored correctness.
 - Before joining the new Nemotron decisions to answer outcomes, set the release adoption rule. A candidate should send at least 10% of validation prompts to the small model and finish within 3 percentage points of always-medium correct-completion rate. The share is the same minimum used for the prior everyday-router experiment. The 3-point margin is a project choice for this release comparison. Keep the currently configured default if neither candidate qualifies. Record the experiment either way. The test split is reserved for the reviewed frozen protocol.
 
+## Development-only output-cap bundle — 2026-12-22
+
+The original first 30 everyday manifest rows include two held-out prompts. For the development-only cap run, apply the existing 54-of-60 pass/fail agreement gate to the first 30 eligible development rows in the original order. This keeps 60 paired grades and leaves held-out prompts and grades out of the bundle. Use the preserved Ollama 0.40.16 runtime and the original development labels and filter rules. This change was recorded before the new-cap grading and policy evaluation.
+
 ## Nemotron model selection — 2026-12-18
 
 - The CLI can select the local `nemotron-decision` policy. It asks NVIDIA Nemotron 3.5 Decision through the existing Ollama loopback endpoint to choose among eligible generation tiers. DistilBERT's existing `success-cascade` is both the fallback and the default policy in the sample profile.
