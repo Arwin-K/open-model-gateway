@@ -2,6 +2,12 @@
 
 Record actual decisions, context, alternatives, evidence, affected code/configuration, and revisit conditions. The project retains the original full feature scope.
 
+## Local release routing comparison — 2026-12-22
+
+- Use the frozen 500 development validation IDs and the earlier paired local generator outputs under their original 512-token generation cap. Score correct completions over all prompts. Keep parse errors in that denominator and report binary accuracy separately. Use the same local choice set for the seeded-random baseline. Report Ollama and model identities, decisions completed, small-tier selection share, and successful decision p50 and p95 separately from historical generator timings.
+- Evaluate Nemotron's typed choice at its shipped zero cutoff and DistilBERT at its existing 0.90 target. Compare them with always-small, always-medium, seeded-random, and the existing prompted-small and Laya decision runs. Report the older runs with their own runtime and version. Validate choice probabilities against the cheapest successful local tier on prompts with a known such tier. Validate DistilBERT against each generator's externally scored correctness.
+- Before joining the new Nemotron decisions to answer outcomes, set the release adoption rule. A candidate should send at least 10% of validation prompts to the small model and finish within 3 percentage points of always-medium correct-completion rate. The share is the same minimum used for the prior everyday-router experiment. The 3-point margin is a project choice for this release comparison. Keep the currently configured default if neither candidate qualifies. Record the experiment either way. The test split is reserved for the reviewed frozen protocol.
+
 ## Nemotron model selection — 2026-12-18
 
 - The CLI can select the local `nemotron-decision` policy. It asks NVIDIA Nemotron 3.5 Decision through the existing Ollama loopback endpoint to choose among eligible generation tiers. DistilBERT's existing `success-cascade` is both the fallback and the default policy in the sample profile.
