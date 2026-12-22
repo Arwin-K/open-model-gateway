@@ -3,7 +3,9 @@ import argparse
 import hashlib
 import json
 from dataclasses import dataclass
+from math import ceil
 from pathlib import Path
+from statistics import median
 from xml.sax.saxutils import escape
 
 from laya_gateway.evaluation.manifest import load
@@ -20,15 +22,16 @@ class Selection:
     decision_charge_usd: float | None = None
     decision_duration_ms: float | None = None
     execution: str = 'offline_replay'
+    used_fallback: bool = False
 
 
-def baselines(prompts, *, seed: int = 17) -> list[Selection]:
+def baselines(prompts, *, seed: int = 17, tiers=TIERS) -> list[Selection]:
     out = []
     for prompt in prompts:
-        for tier in TIERS:
+        for tier in tiers:
             out.append(Selection(prompt.prompt_id, f'always-{tier}', tier, 0.))
-        index = int.from_bytes(hashlib.sha256(f'{seed}:{prompt.prompt_id}'.encode()).digest()[:8], 'big') % 3
-        out.append(Selection(prompt.prompt_id, f'seeded-random-{seed}', TIERS[index], 0.))
+        index = int.from_bytes(hashlib.sha256(f'{seed}:{prompt.prompt_id}'.encode()).digest()[:8], 'big') % len(tiers)
+        out.append(Selection(prompt.prompt_id, f'seeded-random-{seed}', tiers[index], 0.))
     return out
 
 
@@ -50,7 +53,14 @@ def compare(prompts, results: list[Result], selections: list[Selection], policy_
     if not prompts or any(p.split != 'validation' for p in prompts):
         raise PermissionError('comparison requires nonempty validation prompts')
     expected_ids = {p.prompt_id for p in prompts}
-    observed = {(r.prompt_id,r.tier):r for r in results if r.split == 'validation' and r.execution == 'real'}
+    observed = {}
+    for row in results:
+        if row.split != 'validation' or row.execution != 'real' or row.prompt_id not in expected_ids:
+            continue
+        key = (row.prompt_id, row.tier)
+        if key in observed:
+            raise ValueError(f'duplicate validation outcome for {row.prompt_id}/{row.tier}')
+        observed[key] = row
     policies = sorted({s.policy for s in selections} | set(policy_names))
     reports = []
     for policy in policies:
@@ -83,12 +93,18 @@ def compare(prompts, results: list[Result], selections: list[Selection], policy_
                 charges += result.charge_usd + selection.decision_charge_usd
             overhead_count += selection.decision_duration_ms is not None
         expected = len(prompts)
+        timings = sorted(s.decision_duration_ms for s in choices if s.decision_duration_ms is not None)
         reports.append({'policy':policy, 'expected':expected, 'selected':len(choices),
                         'unselected':expected-len(choices), 'missing_result':missing,
                         'failed_result':failed, 'classified_result':classified,
                         'scored':binary_scored, 'parse_errors':parse_errors, 'correct':correct,
                         'correct_completion_rate':correct/expected,
                         'scored_accuracy':correct/binary_scored if binary_scored else None,
+                        'tier_counts':{tier: sum(s.tier == tier for s in choices) for tier in TIERS},
+                        'fallback_selections':sum(s.used_fallback for s in choices),
+                        'decision_latency_samples':len(timings),
+                        'decision_p50_ms':median(timings) if timings else None,
+                        'decision_p95_ms':timings[ceil(.95 * len(timings)) - 1] if timings else None,
                         'total_charge_usd':charges if cost_known and len(choices)==expected and not missing else None,
                         'decision_overhead_observed':overhead_count,
                         'execution':'offline_replay'})
@@ -118,7 +134,10 @@ def merge_selections(generated: list[Selection], supplied: list[dict]) -> list[S
     seen = set()
     for entry in supplied:
         if entry.get('status') == 'selected':
-            selected = Selection(**entry['selection'])
+            fields = dict(entry['selection'])
+            if entry.get('decision_outcome') == 'fallback_selected':
+                fields['used_fallback'] = True
+            selected = Selection(**fields)
         elif 'policy' in entry and 'tier' in entry:
             selected = Selection(**entry)
         else:
@@ -134,8 +153,9 @@ def merge_selections(generated: list[Selection], supplied: list[dict]) -> list[S
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, default=Path('runs/day2-manifest.jsonl'))
-    parser.add_argument('--run', type=Path, required=True)
-    parser.add_argument('--selections', type=Path)
+    parser.add_argument('--run', type=Path, action='append', required=True)
+    parser.add_argument('--selections', type=Path, action='append', default=[])
+    parser.add_argument('--local-only', action='store_true', help='compare small and medium generation only')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seed', type=int, default=17)
     args = parser.parse_args(argv)
@@ -145,14 +165,20 @@ def main(argv=None):
     if not args.output.resolve().is_relative_to(Path('runs').resolve()):
         parser.error('comparison output must be under runs/')
     prompts = load(args.manifest, 'validation')
-    results = [Result.model_validate_json(line) for line in args.run.read_text().splitlines() if line]
-    generated = baselines(prompts, seed=args.seed) + hindsight(prompts, results)
-    supplied = [json.loads(line) for line in args.selections.read_text().splitlines() if line] if args.selections else []
+    results = [Result.model_validate_json(line) for path in args.run for line in path.read_text().splitlines() if line]
+    tiers = ('small', 'medium') if args.local_only else TIERS
+    generated = baselines(prompts, seed=args.seed, tiers=tiers)
+    if not args.local_only:
+        generated += hindsight(prompts, results)
+    supplied = [json.loads(line) for path in args.selections for line in path.read_text().splitlines() if line]
     selections = merge_selections(generated, supplied)
-    reports = compare(prompts, results, selections, policy_names=[
-        'always-small','always-medium','always-frontier',f'seeded-random-{args.seed}',
-        'observed-hindsight-oracle','distilbert','prompted-small','laya-choice',
-        'laya-threshold','laya-choice','laya-threshold','strands-decider'])
+    names = {entry['policy'] for entry in supplied if entry.get('status') == 'error'}
+    if not args.local_only:
+        names.update(('observed-hindsight-oracle','distilbert','prompted-small','laya-choice',
+                      'laya-threshold','strands-decider'))
+    if any(s.tier not in tiers for s in selections):
+        parser.error('supplied selections include a tier outside the comparison scope')
+    reports = compare(prompts, results, selections, policy_names=names)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('x') as stream:
         stream.write(json.dumps(reports, indent=2))
