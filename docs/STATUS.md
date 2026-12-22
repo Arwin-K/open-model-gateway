@@ -1,5 +1,15 @@
 # Engineering status
 
+## Local release evaluation — 2026-12-22 America/Toronto
+
+Ollama 0.40.25 now serves Nemotron 3.5 Decision on the Mac. The CLI routed a real arithmetic request and generated the answer with the 1.5B tier. A deliberate cutoff exercised the trained DistilBERT fallback on MPS. Both routers then made all 500 validation decisions. Nemotron sent 497 prompts to the small model and produced 326/500 correct completions in replay, versus 402/500 for always-medium. DistilBERT also scored 402/500 and selected medium for every prompt, so it stays the configured default. [Mac smoke](../evidence/testing/release-20261222-nemotron-mac-smoke.txt) · [Validation report](../evidence/release-router-validation-20261222.json)
+
+The clean checkout identified a changed sampling seed in the earlier rename. Restoring the original value reproduced the existing private manifest and published metadata index byte for byte. The installed wheel can prepare the manifests without a repository `scripts/` directory. The clean build passed 288 tests with one skipped at its recorded source revision. [Install evidence](../evidence/testing/release-20261222-clean-clone.txt)
+
+The local verification/cache pilot completed 12 cases per mode with real models. Verified reuse accepted two candidates and rejected two answer-changing near misses that similarity alone accepted. The verification cascade accepted nine answers, eight of which matched the reference. [Pilot evidence](../evidence/release-execution-pilot-20261222.json)
+
+Two small-tier training prompts remained unscored after the retry. Their approved exclusions are explicit in the local freeze. Both tiers cover all 500 classified validation prompts. The frozen held-out run started after the audit passed. The 1,024-token development experiment resumed on the preserved Ollama 0.40.16 runtime and was paused at 266 recorded medium rows when both workloads left 6% system-wide memory free. The controlled NVIDIA notebook and checksum-pinned archive are prepared. Browser control could not reach the signed-in Colab session. [Freeze audit](../evidence/release-local-freeze-audit-20261222.json)
+
 ## Nemotron model selection — 2026-12-18 America/Toronto
 
 `route`, `chat --model auto`, and terminal chat support the opt-in `nemotron-decision` policy. It uses local Ollama for NVIDIA Nemotron 3.5 Decision and uses the trained DistilBERT success cascade when the primary decision fails or misses an explicitly configured probability cutoff. The bounded routing collector can evaluate Nemotron directly against existing comparisons.
