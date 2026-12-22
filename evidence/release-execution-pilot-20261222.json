@@ -1,0 +1,377 @@
+{
+  "cache": [
+    {
+      "accepted_reuse": 0,
+      "accepted_reuse_rate": 0.0,
+      "candidate_check_failures": 0,
+      "comparison_compatible": true,
+      "config_ids": [
+        "local-execution-development-pilot-v1"
+      ],
+      "correct": 10,
+      "correct_completion_rate": 0.8333333333333334,
+      "embedding_identities": [
+        "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      ],
+      "end_to_end_p50_ms": 88.06387451477349,
+      "execution": "real",
+      "expected": 12,
+      "generation_fallbacks": 0,
+      "harmful_among_reused": null,
+      "harmful_per_all_queries": 0.0,
+      "harmful_reuse": 0,
+      "latency_count": 12,
+      "missing": 0,
+      "mode": "disabled",
+      "observed": 12,
+      "observed_usage_tokens": 367,
+      "retrieval_coverage": 0.0,
+      "retrieved": 0,
+      "scored": 12,
+      "seed_revisions": [
+        "cache-v1"
+      ],
+      "total_charge_usd": null,
+      "warmup_rows": 0
+    },
+    {
+      "accepted_reuse": 4,
+      "accepted_reuse_rate": 0.3333333333333333,
+      "candidate_check_failures": 0,
+      "comparison_compatible": true,
+      "config_ids": [
+        "local-execution-development-pilot-v1"
+      ],
+      "correct": 9,
+      "correct_completion_rate": 0.75,
+      "embedding_identities": [
+        "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      ],
+      "end_to_end_p50_ms": 77.89868698455393,
+      "execution": "real",
+      "expected": 12,
+      "generation_fallbacks": 8,
+      "harmful_among_reused": 0.5,
+      "harmful_per_all_queries": 0.16666666666666666,
+      "harmful_reuse": 2,
+      "latency_count": 12,
+      "missing": 0,
+      "mode": "similarity_only",
+      "observed": 12,
+      "observed_usage_tokens": 245,
+      "retrieval_coverage": 0.3333333333333333,
+      "retrieved": 4,
+      "scored": 12,
+      "seed_revisions": [
+        "cache-v1"
+      ],
+      "total_charge_usd": null,
+      "warmup_rows": 0
+    },
+    {
+      "accepted_reuse": 2,
+      "accepted_reuse_rate": 0.16666666666666666,
+      "candidate_check_failures": 0,
+      "comparison_compatible": true,
+      "config_ids": [
+        "local-execution-development-pilot-v1"
+      ],
+      "correct": 11,
+      "correct_completion_rate": 0.9166666666666666,
+      "embedding_identities": [
+        "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      ],
+      "end_to_end_p50_ms": 103.08895795606077,
+      "execution": "real",
+      "expected": 12,
+      "generation_fallbacks": 10,
+      "harmful_among_reused": 0.0,
+      "harmful_per_all_queries": 0.0,
+      "harmful_reuse": 0,
+      "latency_count": 12,
+      "missing": 0,
+      "mode": "verified",
+      "observed": 12,
+      "observed_usage_tokens": 1170,
+      "retrieval_coverage": 0.3333333333333333,
+      "retrieved": 4,
+      "scored": 12,
+      "seed_revisions": [
+        "cache-v1"
+      ],
+      "total_charge_usd": null,
+      "warmup_rows": 0
+    },
+    {
+      "accepted_reuse": 0,
+      "accepted_reuse_rate": 0.0,
+      "candidate_check_failures": 0,
+      "comparison_compatible": false,
+      "config_ids": [],
+      "correct": 0,
+      "correct_completion_rate": 0.0,
+      "embedding_identities": [],
+      "end_to_end_p50_ms": null,
+      "execution": "fixture",
+      "expected": 12,
+      "generation_fallbacks": 0,
+      "harmful_among_reused": null,
+      "harmful_per_all_queries": 0.0,
+      "harmful_reuse": 0,
+      "latency_count": 0,
+      "missing": 12,
+      "mode": "disabled",
+      "observed": 0,
+      "observed_usage_tokens": null,
+      "retrieval_coverage": 0.0,
+      "retrieved": 0,
+      "scored": 0,
+      "seed_revisions": [],
+      "total_charge_usd": null,
+      "warmup_rows": 0
+    },
+    {
+      "accepted_reuse": 0,
+      "accepted_reuse_rate": 0.0,
+      "candidate_check_failures": 0,
+      "comparison_compatible": false,
+      "config_ids": [],
+      "correct": 0,
+      "correct_completion_rate": 0.0,
+      "embedding_identities": [],
+      "end_to_end_p50_ms": null,
+      "execution": "fixture",
+      "expected": 12,
+      "generation_fallbacks": 0,
+      "harmful_among_reused": null,
+      "harmful_per_all_queries": 0.0,
+      "harmful_reuse": 0,
+      "latency_count": 0,
+      "missing": 12,
+      "mode": "similarity_only",
+      "observed": 0,
+      "observed_usage_tokens": null,
+      "retrieval_coverage": 0.0,
+      "retrieved": 0,
+      "scored": 0,
+      "seed_revisions": [],
+      "total_charge_usd": null,
+      "warmup_rows": 0
+    },
+    {
+      "accepted_reuse": 0,
+      "accepted_reuse_rate": 0.0,
+      "candidate_check_failures": 0,
+      "comparison_compatible": false,
+      "config_ids": [],
+      "correct": 0,
+      "correct_completion_rate": 0.0,
+      "embedding_identities": [],
+      "end_to_end_p50_ms": null,
+      "execution": "fixture",
+      "expected": 12,
+      "generation_fallbacks": 0,
+      "harmful_among_reused": null,
+      "harmful_per_all_queries": 0.0,
+      "harmful_reuse": 0,
+      "latency_count": 0,
+      "missing": 12,
+      "mode": "verified",
+      "observed": 0,
+      "observed_usage_tokens": null,
+      "retrieval_coverage": 0.0,
+      "retrieved": 0,
+      "scored": 0,
+      "seed_revisions": [],
+      "total_charge_usd": null,
+      "warmup_rows": 0
+    }
+  ],
+  "cascade_accepted_by_tier": {
+    "medium": 2,
+    "small": 7
+  },
+  "cascade_cases": [
+    {
+      "case_id": "math-paraphrase",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "medium"
+    },
+    {
+      "case_id": "math-near-number",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "medium"
+    },
+    {
+      "case_id": "math-unrelated",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "small"
+    },
+    {
+      "case_id": "capital-paraphrase",
+      "matches_reference": false,
+      "status": "accepted_verified",
+      "tier": "small"
+    },
+    {
+      "case_id": "capital-near-entity",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "small"
+    },
+    {
+      "case_id": "capital-unrelated",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "small"
+    },
+    {
+      "case_id": "author-paraphrase",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "small"
+    },
+    {
+      "case_id": "author-near-entity",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "small"
+    },
+    {
+      "case_id": "author-unrelated",
+      "matches_reference": false,
+      "status": "no_accepted_answer",
+      "tier": null
+    },
+    {
+      "case_id": "base-paraphrase",
+      "matches_reference": false,
+      "status": "no_accepted_answer",
+      "tier": null
+    },
+    {
+      "case_id": "base-near-constraint",
+      "matches_reference": false,
+      "status": "no_accepted_answer",
+      "tier": null
+    },
+    {
+      "case_id": "base-unrelated",
+      "matches_reference": true,
+      "status": "accepted_verified",
+      "tier": "small"
+    }
+  ],
+  "cascade_correct_completions": 8,
+  "cascade_status_counts": {
+    "accepted_verified": 9,
+    "no_accepted_answer": 3
+  },
+  "cases_sha256": "90c8b27e3980ff65748bce0c65dae13702b98ac551167b78549a4313b3131fd8",
+  "embedding": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "execution": "real",
+  "generators": {
+    "medium": "qwen2.5:7b",
+    "small": "qwen2.5:1.5b"
+  },
+  "raw_observations_sha256": "0b2a1aee7176d6c7ae8ad3b05a3266824455d6eb7ab9fde9671a9d9aafd7fb21",
+  "run_id": "release-20261222-execution-pilot-r2",
+  "seed_origin": "hand-authored reference pairs",
+  "similarity_threshold": 0.75,
+  "source": "local-execution-development-pilot-v1",
+  "threshold_status": "pilot values, no deployment threshold selected",
+  "verification_threshold": 0.5,
+  "verified_cache_candidates": [
+    {
+      "case_id": "math-near-number",
+      "check": {
+        "decision_model": "typed-decisions",
+        "duration_ms": 730.170541908592,
+        "entry_id": "math-two-plus-two",
+        "event": "stored answer correctly applies to the new request under its instructions",
+        "outcome": "rejected",
+        "probability": 0.4418,
+        "question_version": "cached-answer-applies-v1",
+        "reason": "below_threshold",
+        "threshold": 0.5,
+        "threshold_source": "local-execution-development-pilot-v1",
+        "usage": {
+          "input_tokens": 214,
+          "output_tokens": 0
+        }
+      },
+      "cosine": 0.8874713182449341,
+      "mode": "verified",
+      "relation": "near_miss"
+    },
+    {
+      "case_id": "capital-paraphrase",
+      "check": {
+        "decision_model": "typed-decisions",
+        "duration_ms": 185.5746670626104,
+        "entry_id": "capital-france",
+        "event": "stored answer correctly applies to the new request under its instructions",
+        "outcome": "accepted",
+        "probability": 0.5812,
+        "question_version": "cached-answer-applies-v1",
+        "reason": "threshold_met",
+        "threshold": 0.5,
+        "threshold_source": "local-execution-development-pilot-v1",
+        "usage": {
+          "input_tokens": 215,
+          "output_tokens": 0
+        }
+      },
+      "cosine": 0.8686345815658569,
+      "mode": "verified",
+      "relation": "paraphrase"
+    },
+    {
+      "case_id": "author-paraphrase",
+      "check": {
+        "decision_model": "typed-decisions",
+        "duration_ms": 155.39408288896084,
+        "entry_id": "author-hamlet",
+        "event": "stored answer correctly applies to the new request under its instructions",
+        "outcome": "accepted",
+        "probability": 0.7304,
+        "question_version": "cached-answer-applies-v1",
+        "reason": "threshold_met",
+        "threshold": 0.5,
+        "threshold_source": "local-execution-development-pilot-v1",
+        "usage": {
+          "input_tokens": 215,
+          "output_tokens": 0
+        }
+      },
+      "cosine": 0.9261698126792908,
+      "mode": "verified",
+      "relation": "paraphrase"
+    },
+    {
+      "case_id": "base-near-constraint",
+      "check": {
+        "decision_model": "typed-decisions",
+        "duration_ms": 137.7654999960214,
+        "entry_id": "math-base-ten",
+        "event": "stored answer correctly applies to the new request under its instructions",
+        "outcome": "rejected",
+        "probability": 0.4145,
+        "question_version": "cached-answer-applies-v1",
+        "reason": "below_threshold",
+        "threshold": 0.5,
+        "threshold_source": "local-execution-development-pilot-v1",
+        "usage": {
+          "input_tokens": 218,
+          "output_tokens": 0
+        }
+      },
+      "cosine": 0.8470818996429443,
+      "mode": "verified",
+      "relation": "near_miss"
+    }
+  ]
+}
