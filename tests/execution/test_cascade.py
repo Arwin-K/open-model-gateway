@@ -28,3 +28,15 @@ def test_rejection_escalates_once_and_preserves_attempts():
     assert result.status=='accepted_verified' and result.accepted_tier=='medium'
     assert [a.outcome for a in result.attempts]==['rejected','accepted_verified']
     assert generator.calls==['small','medium']
+
+
+def test_unconfigured_frontier_is_skipped_after_both_local_answers_are_rejected():
+    generator = Generator()
+    engine = CascadeEngine(generator, Verifier(), AcceptancePolicy(.95, 'validation-a'),
+                           {'small': 's', 'medium': 'm'})
+    request = ExecutionRequest('r', ({'role': 'user', 'content': 'x'},), 16, None,
+                               ('small', 'medium'), time.monotonic() + 5)
+    result = asyncio.run(engine.run(request))
+    assert result.status == 'no_accepted_answer'
+    assert result.attempts[-1].outcome == 'skipped' and result.attempts[-1].model is None
+    assert generator.calls == ['small', 'medium']
