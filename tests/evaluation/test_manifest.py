@@ -31,6 +31,12 @@ def test_template_revision_keeps_split_assignment(tmp_path, monkeypatch):
         same_assignment(v1, [p.model_copy(update={'split':'test' if p.split=='train' else p.split}) for p in v2])
 
 
+def test_original_seed_keeps_frozen_prompt_ranking():
+    from laya_gateway.evaluation.manifest import _rank
+
+    assert _rank('split-version-fixture') == '609a955eaa1f09fe0194df6f78bd28ac0eca6270297143dd493abe888d2a6fcc'
+
+
 def test_loading_validation_does_not_validate_test_prompt_rows(tmp_path):
     import json
     from pydantic import ValidationError

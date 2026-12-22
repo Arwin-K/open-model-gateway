@@ -8,7 +8,8 @@ from pathlib import Path
 from .datasets import TEMPLATE_VERSION, gsm8k, mmlu, mbpp, read_jsonl
 from .records import Prompt
 
-SEED = 'laya-day2-2026-10-28-v1'
+# The original seed is part of the published split identity.
+SEED = 'jev-day2-2026-10-28-v1'
 TARGETS = {'math': 1100, 'choice': 1000, 'code': 400}
 
 
