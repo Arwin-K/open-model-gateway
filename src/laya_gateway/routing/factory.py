@@ -8,7 +8,7 @@ from .distilbert import DistilBertRouter
 from .laya_choice import LayaChoiceRouter
 from .laya_runtime import LayaRuntime
 from .laya_threshold import LayaThresholdRouter
-from .nemotron import POLICY as NEMOTRON_POLICY, NemotronRouter
+from .nemotron import POLICY as NEMOTRON_POLICY, NemotronRouter, NemotronWithFallback
 from .prompted import PromptedRouter
 from .strands import StrandsRouter
 
@@ -23,8 +23,13 @@ def build(settings, transport):
         return PromptedRouter(settings, transport), []
     if policy == 'distilbert':
         return DistilBertRouter(Path(settings.router_artifact), settings), []
+    if policy == 'success-cascade':
+        from .success_router import build as build_success_router
+        return build_success_router(settings), []
     if policy == NEMOTRON_POLICY:
         return NemotronRouter(settings), []
+    if policy == NemotronWithFallback.name:
+        return NemotronWithFallback(settings), []
     if policy in {'laya-choice','laya-threshold'}:
         if not settings.decision_enabled:
             raise ValueError('native Laya runtime requires positive local request and input caps')

@@ -82,6 +82,9 @@ class NemotronRouter:
 
 
 class NemotronWithFallback:
+    name = 'nemotron-fallback'
+    version = '1'
+
     def __init__(self, settings: Settings):
         self.settings = settings
         self.primary = NemotronRouter(settings)

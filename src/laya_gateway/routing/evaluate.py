@@ -14,14 +14,15 @@ from .admission import request_for
 from .comparison import Selection
 from .contracts import RoutingError, require_eligible
 from .factory import build
-from .nemotron import POLICY as NEMOTRON_POLICY
+from .nemotron import POLICY as NEMOTRON_POLICY, NemotronWithFallback
 
 
 async def collect(prompts, settings, *, max_decisions: int):
     transport = BackendTransport(settings.timeout_seconds)
-    router, closers = build(settings, transport)
+    closers = []
     records = []
     try:
+        router, closers = build(settings, transport)
         for prompt in prompts[:max_decisions]:
             request = request_for(settings, ({'role':'user','content':prompt.prompt},),
                                   settings.max_output_tokens, prompt.prompt_id)
@@ -30,12 +31,15 @@ async def collect(prompts, settings, *, max_decisions: int):
                 # Decision call charges require observed usage and a sourced rate. No zero is invented.
                 zero_overhead = (decision.policy.startswith('always-') or
                                  decision.policy in {'seeded-random', 'only-eligible-tier'})
-                selection = Selection(prompt.prompt_id, decision.policy, decision.tier,
+                selection = Selection(prompt.prompt_id, settings.router_policy, decision.tier,
                                       0.0 if zero_overhead else None, decision.duration_ms,
                                       'real_decision' if not zero_overhead else 'deterministic_local')
                 records.append({'status':'selected', 'prompt_id':prompt.prompt_id,
                                 'split':prompt.split, 'selection':asdict(selection),
                                 'version':decision.version, 'decision_model':decision.decision_model,
+                                'decision_policy':decision.policy, 'decision_outcome':decision.outcome,
+                                'eligible_tiers':list(request.eligible_tiers),
+                                'fallback_reason':decision.fallback_reason,
                                 'question_version':decision.question_version,
                                 'probability_event':decision.probability_event,
                                 'probabilities':dict(decision.probabilities),
@@ -79,17 +83,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--policy', choices=('always-small','always-medium','always-frontier',
                         'seeded-random','distilbert','prompted-small','laya-choice',
-                        'laya-threshold','strands-decider', NEMOTRON_POLICY), required=True)
+                        'laya-threshold','strands-decider','success-cascade',
+                        NEMOTRON_POLICY, NemotronWithFallback.name), required=True)
     parser.add_argument('--manifest', type=Path, default=Path('runs/day2-manifest.jsonl'))
     parser.add_argument('--split', choices=('train','validation'), default='validation')
     parser.add_argument('--max-prompts', type=int, required=True)
     parser.add_argument('--max-decisions', type=int, required=True)
     parser.add_argument('--prompt-id', action='append', default=[])
+    parser.add_argument('--local-only', action='store_true', help='exclude the frontier tier from every decision')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args(argv)
     if min(args.max_prompts,args.max_decisions) < 1:
         parser.error('positive prompt and decision caps required')
     settings = replace(from_env(), router_policy=args.policy)
+    if args.local_only:
+        settings = replace(settings, frontier_max_requests=0, frontier_max_tokens=0, frontier_max_usd=0)
     if args.policy.startswith('laya-'):
         if not settings.decision_enabled:
             parser.error('Laya run requires the native model and positive local request/input caps')
