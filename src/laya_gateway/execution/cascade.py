@@ -28,7 +28,7 @@ class ExecutionRequest:
 @dataclass
 class GenerationAttempt:
     tier: str
-    model: str
+    model: str | None
     outcome: str
     duration_ms: float
     response: dict | None = None
@@ -60,7 +60,7 @@ class CascadeEngine:
         attempts = []
         for tier in TIERS[TIERS.index(start_tier):]:
             if tier not in request.eligible_tiers:
-                attempts.append(GenerationAttempt(tier,self.models[tier],'skipped',0.,error_category='ineligible'))
+                attempts.append(GenerationAttempt(tier,self.models.get(tier),'skipped',0.,error_category='ineligible'))
                 continue
             remaining = request.deadline_at-time.monotonic()
             if remaining <= 0:
