@@ -42,6 +42,27 @@ def test_decision_errors_preserve_safe_cause_category(monkeypatch):
                         'router_raw_response':'{'}]
 
 
+def test_composed_policy_retains_fallback_attribution(monkeypatch):
+    from laya_gateway.routing import evaluate
+    from laya_gateway.routing.contracts import Decision
+
+    class FallbackRouter:
+        async def decide(self, request):
+            return Decision('medium', 'success-cascade', '1', 12., outcome='fallback_selected',
+                            fallback_reason='primary unavailable')
+
+    monkeypatch.setattr(evaluate, 'build', lambda settings, transport: (FallbackRouter(), []))
+    prompt = Prompt(prompt_id='p1',task='math',split='validation',dataset='x',
+                    dataset_revision='d',source_split='train',source_id='1',
+                    source_revision='s',group_id='g',template_fingerprint='t',prompt='2+2?')
+    settings = replace(from_env(), router_policy='nemotron-fallback', frontier_max_requests=0)
+    record, = asyncio.run(collect([prompt], settings, max_decisions=1))
+    assert record['selection']['policy'] == 'nemotron-fallback'
+    assert record['decision_policy'] == 'success-cascade'
+    assert record['decision_outcome'] == 'fallback_selected'
+    assert record['eligible_tiers'] == ['small', 'medium']
+
+
 def test_exact_prompt_selection_is_bounded_and_validation_scoped():
     prompts=[Prompt(prompt_id=str(i),task='math',split='validation',dataset='x',
                     dataset_revision='d',source_split='train',source_id=str(i),
