@@ -166,8 +166,8 @@ Before each frontier call, the CLI reserves a deliberately high token and USD es
 A router only knows the models it was trained for. The CLI refuses an artifact whose trained-for models differ from your configured ones. To route between your own models:
 
 1. **Collect labels.** Run your models on the train and validation splits with `laya-gateway eval-run` (see `docs/EVALUATION_WORKFLOW.md`). This produces scored answers per prompt and tier.
-2. **Train.** Run `make fetch-distilbert && make distilbert-success RUN=<date>`. It selects learning rate and epochs by out-of-fold AURC on train only, takes about 25 minutes on an M3 Pro, and writes a model, out-of-fold predictions and a report.
-3. **Export.** Run `make export-router RUN=<date>`. Thresholds are recomputed from train only and the artifact records which models it was trained for.
+2. **Train.** Run `make setup-test`, `make setup-distilbert`, and `make fetch-distilbert`. Then run `make distilbert-success RUN=<id> TRAIN_RESULTS="<small-train-jsonl> <medium-train-jsonl>"` with the actual `eval-run` training files. Include additional quoted paths when generation was split by task. The sweep selects learning rate and epochs on train folds and writes a model, out-of-fold predictions, and a report.
+3. **Export.** Run `make export-router RUN=<id> TRAIN_RESULTS="<same-training-files>"`. Thresholds are recomputed from train predictions and the artifact records the identities of the models it was trained for. The [everyday training workflow](EVERYDAY_ROUTER_DATA.md) adds everyday labels to this benchmark-only recipe.
 4. Point `LAYA_GATEWAY_ROUTER_ARTIFACT` at the new directory and run `make doctor-local`.
 
 Background on how the router was chosen, including why Laya's zero-shot and fitted variants were not adopted, is in `docs/STATUS.md`, `docs/LAYA_VS_JEV.md` and `docs/LAYA_VEGA_TRAINING.md`. The evaluation rules were fixed in advance in `docs/DECISIONS.md` (2026-11-30).

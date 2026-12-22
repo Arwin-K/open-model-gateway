@@ -9,7 +9,7 @@ make verify
 
 `make verify` runs syntax compilation and the full offline suite. `make build` builds the distributable package. The locked test extra contains only pytest and anyio; install evaluation, training, and embedding dependencies only for the task that needs them. `make setup-laya` installs the pinned native Laya runtime into a separate CLI environment.
 
-Add `--extra evaluation` only when preparing pinned Parquet datasets. Core installation does not include Torch, CUDA, vLLM, or the Parquet reader. The current native CLI source passed compileall and 151 offline tests on 2026-11-23; raw output is `evidence/testing/native-laya-migration-offline-20261123.txt`. Offline tests use controlled transports and fixtures; they do not prove a real model is loaded or that a Colab GPU run succeeded. Live checks are explicit commands in [the evaluation workflow](EVALUATION_WORKFLOW.md).
+Add `--extra evaluation` when preparing pinned Parquet datasets. Core installation excludes Torch, CUDA, vLLM, and the Parquet reader. The release verification built a wheel from a clean checkout, installed it in a separate environment, and ran `eval-prepare` to reproduce the existing 2,500-prompt manifest and index byte for byte. Use `make verify` for offline checks and [the evaluation workflow](EVALUATION_WORKFLOW.md) for real model runs. [Clean checkout and wheel evidence](../evidence/testing/release-20261222-clean-clone.txt)
 
 ## Code layout
 
@@ -17,6 +17,7 @@ Add `--extra evaluation` only when preparing pinned Parquet datasets. Core insta
 | --- | --- |
 | `src/laya_gateway/cli.py`, `chat.py` | CLI commands and single-shot local chat orchestration; no gateway server |
 | `routing/laya_runtime.py`, `routing/laya_choice.py` | In-process pinned Laya decisions and local tier choice |
+| `routing/nemotron.py`, `routing/success_router.py` | Local Ollama decision endpoint and trained DistilBERT fallback |
 | `config.py`, `budget.py` | Environment validation and optional frontier admission limits |
 | `transport.py`, `ollama.py`, `tracing.py`, `diagnostics.py` | Local Ollama transport, model checks, traces, doctor/smoke |
 | `evaluation/datasets.py`, `manifest.py`, `records.py` | Pinned sources, frozen splits, immutable observations |
