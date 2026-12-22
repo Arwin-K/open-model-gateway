@@ -40,12 +40,12 @@ Run it with Runtime → Change runtime type → **T4 GPU**, then **Run all**. It
 
 ## Day 6 NVIDIA optimization
 
-`day6_nvidia.ipynb` needs the committed source as an archive. From a committed revision:
+`day6_nvidia.ipynb` needs a source archive. From a committed revision, package the code and serving configuration:
 
 ```bash
-git archive --format=zip -o source.zip HEAD
+git archive --format=zip -o source.zip HEAD pyproject.toml README.md LICENSE src config/day6-serving-example.json
 shasum -a 256 source.zip
 git rev-parse HEAD
 ```
 
-Enter the archive SHA-256 and the full revision (`SOURCE_REVISION`) in the notebook, then upload the zip. The digest verifies the uploaded bytes; the revision identifies the committed source. The notebook generates synthetic serving prompts, runs a loopback vLLM baseline and candidate, and can save an Nsight Systems profile. Its vLLM 0.18.0 pin is an unverified starting point; `vllm_t4_benchmark.ipynb` showed that 0.33.0 works on a T4. If installation fails, record the GPU, CUDA, Python and wheel facts and update the pin in a new checkpoint. Do not report the experiment as run, and do not turn the server into a public tunnel. Protocol: `docs/DAY6_PROTOCOL.md`.
+Enter the archive SHA-256 and the full revision (`SOURCE_REVISION`) in the notebook, then upload the zip. The notebook uses vLLM 0.33.0, the version observed in the existing Colab T4 throughput run. It generates synthetic serving prompts, records three pilot baselines, changes only the batch token budget, and then runs three alternating baseline/candidate pairs on loopback. If Nsight Systems is available, it attempts a separate diagnostic trace of the server. Export the run directory as a zip, including partial evidence if a stage fails. [Experiment protocol](../docs/DAY6_PROTOCOL.md).
