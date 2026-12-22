@@ -62,4 +62,5 @@ Run `make verify` for offline tests and `make build` for a source archive and wh
 | [`tests`](tests) and [`.github/workflows`](.github/workflows) | Offline regression and packaging checks |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | CLI request flow and research boundaries |
 | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) and [`evidence`](evidence) | Run conditions, raw measurements, and historical results |
+| [`docs/PORTFOLIO_NOTES.md`](docs/PORTFOLIO_NOTES.md) | Résumé bullets and interview examples linked to measured results |
 | [`docs/HISTORY.md`](docs/HISTORY.md) | Earlier HTTP gateway, deployment, and Jev research |
