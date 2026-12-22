@@ -1,0 +1,59 @@
+{
+  "classified_observations": {
+    "train/medium": 1500,
+    "train/small": 1498,
+    "validation/medium": 500,
+    "validation/small": 500
+  },
+  "coverage_shortfalls": [],
+  "freeze_config_sha256": "bfb82a5db5422ad659027f0543bd23680261b2b7583ca7f48eaeb8059154d551",
+  "identity_issues": [],
+  "incompatible_records": [],
+  "manifest_counts": {
+    "test": 500,
+    "train": 1500,
+    "validation": 500
+  },
+  "manifest_sha256": "d92b9f0a077da3e04487d2a6bdf43bb443b20eea5c7a06e3f93ee2c849a57474",
+  "missing_freeze_fields": [],
+  "profile": "local",
+  "ready_for_test": true,
+  "required_classified_observations": {
+    "train/medium": 1500,
+    "train/small": 1498,
+    "validation/medium": 500,
+    "validation/small": 500
+  },
+  "result_sha256": [
+    "99768f4fd1eb1eba6d03e244d8d0d9a8d698df54fd8658ccecc805e2cbd74c23",
+    "946c8756f77f103fd0c541a26210dbe57d0e382e6dd746ec20e59996342822c9",
+    "db82b00271790dd5a893cad93b664a375fa6571e1074f42ef44ac7957c206ddc",
+    "bed5da951b9930222dfd2d6ae17e58aa95a2d93c56e5e217ac00b533dc9f8d75",
+    "3193c6e783ea8b0a7db415fac386cee0b139c2c21490572c7a4aa6223c45b270",
+    "ec2ab8fc49c2f2d41223213cc862f50e1813e44f8cd8de4df36a0f9aac831e13",
+    "df90e18dcf85c3403375db96f85d2d6577556f0a4303147512611457e34adb33",
+    "38863c6d8296944ef9939840acdc810c43411c6f1348d4ca44ec2894cd59e40f",
+    "9badcae779918b875349748b8373c56c852ec08343be507ac80ce1ce1cb3d3aa"
+  ],
+  "schema": "laya.day6.freeze_audit.v2",
+  "scored_observations": {
+    "train/medium": 1487,
+    "train/small": 1444,
+    "validation/medium": 494,
+    "validation/small": 481
+  },
+  "training_exclusions": [
+    {
+      "outcome": "backend_error",
+      "prompt_id": "mbpp:573",
+      "reason": "real local generation failed on the documented original and retry runs",
+      "tier": "small"
+    },
+    {
+      "outcome": "evaluator_error",
+      "prompt_id": "mbpp:765",
+      "reason": "the Docker evaluation reached its timeout in the documented original and retry runs",
+      "tier": "small"
+    }
+  ]
+}
