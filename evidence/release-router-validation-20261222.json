@@ -1,0 +1,622 @@
+{
+  "calibration": {
+    "laya-choice": {
+      "binning": "equal width, [lower,upper), final bin closed",
+      "bins": [
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.3
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.3,
+          "mean_probability": null,
+          "upper": 0.4
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.4,
+          "mean_probability": null,
+          "upper": 0.5
+        },
+        {
+          "count": 138,
+          "event_rate": 0.2536231884057971,
+          "lower": 0.5,
+          "mean_probability": 0.5743898550724638,
+          "upper": 0.6
+        },
+        {
+          "count": 280,
+          "event_rate": 0.22142857142857142,
+          "lower": 0.6,
+          "mean_probability": 0.6255146428571429,
+          "upper": 0.7
+        },
+        {
+          "count": 2,
+          "event_rate": 0.0,
+          "lower": 0.7,
+          "mean_probability": 0.70435,
+          "upper": 0.8
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.8,
+          "mean_probability": null,
+          "upper": 0.9
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.9,
+          "mean_probability": null,
+          "upper": 1.0
+        }
+      ],
+      "brier": 0.3228527113333334,
+      "count": 420,
+      "ece": 0.37813952380952376,
+      "event": "top choice matches the cheapest successful local tier",
+      "expected": 500,
+      "missing": 80
+    },
+    "nemotron-decision": {
+      "binning": "equal width, [lower,upper), final bin closed",
+      "bins": [
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.3
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.3,
+          "mean_probability": null,
+          "upper": 0.4
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.4,
+          "mean_probability": null,
+          "upper": 0.5
+        },
+        {
+          "count": 5,
+          "event_rate": 0.8,
+          "lower": 0.5,
+          "mean_probability": 0.5711592432942046,
+          "upper": 0.6
+        },
+        {
+          "count": 8,
+          "event_rate": 0.75,
+          "lower": 0.6,
+          "mean_probability": 0.6650947124927115,
+          "upper": 0.7
+        },
+        {
+          "count": 17,
+          "event_rate": 0.5882352941176471,
+          "lower": 0.7,
+          "mean_probability": 0.761648730797819,
+          "upper": 0.8
+        },
+        {
+          "count": 44,
+          "event_rate": 0.6363636363636364,
+          "lower": 0.8,
+          "mean_probability": 0.852206984419107,
+          "upper": 0.9
+        },
+        {
+          "count": 346,
+          "event_rate": 0.8034682080924855,
+          "lower": 0.9,
+          "mean_probability": 0.9713792291751756,
+          "upper": 1.0
+        }
+      ],
+      "brier": 0.19905350461751864,
+      "count": 420,
+      "ece": 0.17229951218143258,
+      "event": "top choice matches the cheapest successful local tier",
+      "expected": 500,
+      "missing": 80
+    },
+    "success-cascade/medium": {
+      "binning": "equal width, [lower,upper), final bin closed",
+      "bins": [
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.3
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.3,
+          "mean_probability": null,
+          "upper": 0.4
+        },
+        {
+          "count": 22,
+          "event_rate": 0.36363636363636365,
+          "lower": 0.4,
+          "mean_probability": 0.4658525885022801,
+          "upper": 0.5
+        },
+        {
+          "count": 65,
+          "event_rate": 0.5230769230769231,
+          "lower": 0.5,
+          "mean_probability": 0.5626690575539034,
+          "upper": 0.6
+        },
+        {
+          "count": 77,
+          "event_rate": 0.6883116883116883,
+          "lower": 0.6,
+          "mean_probability": 0.6320544504150772,
+          "upper": 0.7
+        },
+        {
+          "count": 26,
+          "event_rate": 0.8461538461538461,
+          "lower": 0.7,
+          "mean_probability": 0.7393030642443045,
+          "upper": 0.8
+        },
+        {
+          "count": 58,
+          "event_rate": 0.896551724137931,
+          "lower": 0.8,
+          "mean_probability": 0.8590734714798769,
+          "upper": 0.9
+        },
+        {
+          "count": 246,
+          "event_rate": 0.9471544715447154,
+          "lower": 0.9,
+          "mean_probability": 0.9349871090490162,
+          "upper": 1.0
+        }
+      ],
+      "brier": 0.12132725178470494,
+      "count": 494,
+      "ece": 0.0346135286717615,
+      "event": "medium answer scores correct",
+      "expected": 500,
+      "missing": 6
+    },
+    "success-cascade/small": {
+      "binning": "equal width, [lower,upper), final bin closed",
+      "bins": [
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.3
+        },
+        {
+          "count": 5,
+          "event_rate": 0.0,
+          "lower": 0.3,
+          "mean_probability": 0.3962935587841239,
+          "upper": 0.4
+        },
+        {
+          "count": 128,
+          "event_rate": 0.421875,
+          "lower": 0.4,
+          "mean_probability": 0.4586453219680143,
+          "upper": 0.5
+        },
+        {
+          "count": 50,
+          "event_rate": 0.66,
+          "lower": 0.5,
+          "mean_probability": 0.5400447894532607,
+          "upper": 0.6
+        },
+        {
+          "count": 52,
+          "event_rate": 0.7115384615384616,
+          "lower": 0.6,
+          "mean_probability": 0.6552990129844942,
+          "upper": 0.7
+        },
+        {
+          "count": 204,
+          "event_rate": 0.7941176470588235,
+          "lower": 0.7,
+          "mean_probability": 0.7673265698505063,
+          "upper": 0.8
+        },
+        {
+          "count": 42,
+          "event_rate": 0.9047619047619048,
+          "lower": 0.8,
+          "mean_probability": 0.805492928830926,
+          "upper": 0.9
+        },
+        {
+          "count": 0,
+          "event_rate": null,
+          "lower": 0.9,
+          "mean_probability": null,
+          "upper": 1.0
+        }
+      ],
+      "brier": 0.18999796998265614,
+      "count": 481,
+      "ece": 0.052484319329662216,
+      "event": "small answer scores correct",
+      "expected": 500,
+      "missing": 19
+    }
+  },
+  "generator_identities": {
+    "medium": [
+      "qwen2.5:7b",
+      null,
+      "da4edb9bc2079db692cae675b7b6a0e7d01574f63c54c7bfc72bbef33a51263b"
+    ],
+    "small": [
+      "qwen2.5:1.5b",
+      null,
+      "da4edb9bc2079db692cae675b7b6a0e7d01574f63c54c7bfc72bbef33a51263b"
+    ]
+  },
+  "input_sha256": {
+    "evidence/day8/medium-validation-code-mbpp401-rescore-20261120.json": "94774d58a6a0b39b5268c609cc63a9ec71c756004833746edcff612dd4fa455a",
+    "runs/day2-manifest.jsonl": "d92b9f0a077da3e04487d2a6bdf43bb443b20eea5c7a06e3f93ee2c849a57474",
+    "runs/day2-run-1024c23932c74897a9c95604c7f88836.jsonl": "ec2ab8fc49c2f2d41223213cc862f50e1813e44f8cd8de4df36a0f9aac831e13",
+    "runs/day2-run-66afe463970d4f04900c50c204c1510f.jsonl": "df90e18dcf85c3403375db96f85d2d6577556f0a4303147512611457e34adb33",
+    "runs/day2-run-ddd52bb7b6c74b15b68a1df581e8ba1b.jsonl": "3193c6e783ea8b0a7db415fac386cee0b139c2c21490572c7a4aa6223c45b270",
+    "runs/day8-prompted-small-validation-v4-rerun-20261120.jsonl": "9fbbdc5d80426051612fac90d8ffa9219fc570680c7a3023e2a35467bce1abb3",
+    "runs/laya-choice-validation-20261129.jsonl": "54b9714630caa4261816627224771a549fc7100501a6b9958af0cbdd3015f479",
+    "runs/release-20261222-distilbert-validation.jsonl": "461cd7f8b18ff22a39d49fc85c5667cabef6ff120343b6125dd6c25f4981a35a",
+    "runs/release-20261222-nemotron-validation.jsonl": "2f7840079f9b0e130328ecd16d55aa1552c2095fafcff5a590caa70ce1550287"
+  },
+  "origin": "offline replay of observed decisions and generation",
+  "policies": [
+    {
+      "classified_result": 500,
+      "correct": 402,
+      "correct_completion_rate": 0.804,
+      "decision_latency_samples": 0,
+      "decision_overhead_observed": 0,
+      "decision_p50_ms": null,
+      "decision_p95_ms": null,
+      "execution": "offline_replay",
+      "expected": 500,
+      "failed_result": 0,
+      "fallback_selections": 0,
+      "missing_result": 0,
+      "parse_errors": 6,
+      "policy": "always-medium",
+      "scored": 494,
+      "scored_accuracy": 0.8137651821862348,
+      "selected": 500,
+      "tier_counts": {
+        "frontier": 0,
+        "medium": 500,
+        "small": 0
+      },
+      "total_charge_usd": null,
+      "unselected": 0,
+      "versus_always_medium": {
+        "ci95": [
+          0,
+          0
+        ],
+        "group_count": 500,
+        "mean_right_minus_left": 0,
+        "method": "paired group bootstrap",
+        "prompt_count": 500,
+        "repetitions": 2000,
+        "seed": 17
+      }
+    },
+    {
+      "classified_result": 500,
+      "correct": 324,
+      "correct_completion_rate": 0.648,
+      "decision_latency_samples": 0,
+      "decision_overhead_observed": 0,
+      "decision_p50_ms": null,
+      "decision_p95_ms": null,
+      "execution": "offline_replay",
+      "expected": 500,
+      "failed_result": 0,
+      "fallback_selections": 0,
+      "missing_result": 0,
+      "parse_errors": 19,
+      "policy": "always-small",
+      "scored": 481,
+      "scored_accuracy": 0.6735966735966736,
+      "selected": 500,
+      "tier_counts": {
+        "frontier": 0,
+        "medium": 0,
+        "small": 500
+      },
+      "total_charge_usd": null,
+      "unselected": 0,
+      "versus_always_medium": {
+        "ci95": [
+          -0.198,
+          -0.116
+        ],
+        "group_count": 500,
+        "mean_right_minus_left": -0.156,
+        "method": "paired group bootstrap",
+        "prompt_count": 500,
+        "repetitions": 2000,
+        "seed": 17
+      }
+    },
+    {
+      "classified_result": 500,
+      "correct": 402,
+      "correct_completion_rate": 0.804,
+      "decision_latency_samples": 500,
+      "decision_overhead_observed": 500,
+      "decision_p50_ms": 85.13702100026421,
+      "decision_p95_ms": 137.13920896407217,
+      "execution": "offline_replay",
+      "expected": 500,
+      "failed_result": 0,
+      "fallback_selections": 0,
+      "missing_result": 0,
+      "parse_errors": 6,
+      "policy": "laya-choice",
+      "scored": 494,
+      "scored_accuracy": 0.8137651821862348,
+      "selected": 500,
+      "tier_counts": {
+        "frontier": 0,
+        "medium": 499,
+        "small": 1
+      },
+      "total_charge_usd": null,
+      "unselected": 0,
+      "versus_always_medium": {
+        "ci95": [
+          0,
+          0
+        ],
+        "group_count": 500,
+        "mean_right_minus_left": 0,
+        "method": "paired group bootstrap",
+        "prompt_count": 500,
+        "repetitions": 2000,
+        "seed": 17
+      }
+    },
+    {
+      "classified_result": 500,
+      "correct": 326,
+      "correct_completion_rate": 0.652,
+      "decision_latency_samples": 500,
+      "decision_overhead_observed": 500,
+      "decision_p50_ms": 1059.7659584600478,
+      "decision_p95_ms": 1593.4889169875532,
+      "execution": "offline_replay",
+      "expected": 500,
+      "failed_result": 0,
+      "fallback_selections": 0,
+      "missing_result": 0,
+      "parse_errors": 18,
+      "policy": "nemotron-decision",
+      "scored": 482,
+      "scored_accuracy": 0.6763485477178424,
+      "selected": 500,
+      "tier_counts": {
+        "frontier": 0,
+        "medium": 3,
+        "small": 497
+      },
+      "total_charge_usd": null,
+      "unselected": 0,
+      "versus_always_medium": {
+        "ci95": [
+          -0.192,
+          -0.114
+        ],
+        "group_count": 500,
+        "mean_right_minus_left": -0.152,
+        "method": "paired group bootstrap",
+        "prompt_count": 500,
+        "repetitions": 2000,
+        "seed": 17
+      }
+    },
+    {
+      "classified_result": 500,
+      "correct": 324,
+      "correct_completion_rate": 0.648,
+      "decision_latency_samples": 500,
+      "decision_overhead_observed": 500,
+      "decision_p50_ms": 128.38654200459132,
+      "decision_p95_ms": 182.46224999893457,
+      "execution": "offline_replay",
+      "expected": 500,
+      "failed_result": 0,
+      "fallback_selections": 0,
+      "missing_result": 0,
+      "parse_errors": 19,
+      "policy": "prompted-small",
+      "scored": 481,
+      "scored_accuracy": 0.6735966735966736,
+      "selected": 500,
+      "tier_counts": {
+        "frontier": 0,
+        "medium": 0,
+        "small": 500
+      },
+      "total_charge_usd": null,
+      "unselected": 0,
+      "versus_always_medium": {
+        "ci95": [
+          -0.198,
+          -0.116
+        ],
+        "group_count": 500,
+        "mean_right_minus_left": -0.156,
+        "method": "paired group bootstrap",
+        "prompt_count": 500,
+        "repetitions": 2000,
+        "seed": 17
+      }
+    },
+    {
+      "classified_result": 500,
+      "correct": 360,
+      "correct_completion_rate": 0.72,
+      "decision_latency_samples": 0,
+      "decision_overhead_observed": 0,
+      "decision_p50_ms": null,
+      "decision_p95_ms": null,
+      "execution": "offline_replay",
+      "expected": 500,
+      "failed_result": 0,
+      "fallback_selections": 0,
+      "missing_result": 0,
+      "parse_errors": 14,
+      "policy": "seeded-random-17",
+      "scored": 486,
+      "scored_accuracy": 0.7407407407407407,
+      "selected": 500,
+      "tier_counts": {
+        "frontier": 0,
+        "medium": 260,
+        "small": 240
+      },
+      "total_charge_usd": null,
+      "unselected": 0,
+      "versus_always_medium": {
+        "ci95": [
+          -0.114,
+          -0.056
+        ],
+        "group_count": 500,
+        "mean_right_minus_left": -0.084,
+        "method": "paired group bootstrap",
+        "prompt_count": 500,
+        "repetitions": 2000,
+        "seed": 17
+      }
+    },
+    {
+      "classified_result": 500,
+      "correct": 402,
+      "correct_completion_rate": 0.804,
+      "decision_latency_samples": 500,
+      "decision_overhead_observed": 500,
+      "decision_p50_ms": 10.785417049191892,
+      "decision_p95_ms": 11.482832953333855,
+      "execution": "offline_replay",
+      "expected": 500,
+      "failed_result": 0,
+      "fallback_selections": 0,
+      "missing_result": 0,
+      "parse_errors": 6,
+      "policy": "success-cascade",
+      "scored": 494,
+      "scored_accuracy": 0.8137651821862348,
+      "selected": 500,
+      "tier_counts": {
+        "frontier": 0,
+        "medium": 500,
+        "small": 0
+      },
+      "total_charge_usd": null,
+      "unselected": 0,
+      "versus_always_medium": {
+        "ci95": [
+          0,
+          0
+        ],
+        "group_count": 500,
+        "mean_right_minus_left": 0,
+        "method": "paired group bootstrap",
+        "prompt_count": 500,
+        "repetitions": 2000,
+        "seed": 17
+      }
+    }
+  ],
+  "run_id": "release-router-validation-20261222",
+  "split": "validation"
+}

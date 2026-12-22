@@ -1,0 +1,128 @@
+Local run artifact. Project path redacted and console whitespace normalized for publication.
+SHA-256 of original private console output: 4bcebe45e3740f89e299ae05fc5e9b6ce6a5eac5b61c6f5cedb84d629603d7a3
+
+2026-12-22 12:04:09 EST
+ollama version is 0.40.25
+NAME                              ID              SIZE      MODIFIED
+nemotron-3.5-decision:8b-nvfp4    cc4c7d11b887    7.2 GB    36 seconds ago
+phi4:14b                          ac896e5b8b34    9.1 GB    3 weeks ago
+qwen2.5:7b                        845dbda0ea48    4.7 GB    5 weeks ago
+qwen2.5:1.5b                      65ec06548149    986 MB    5 weeks ago
+W1222 12:04:11.962000 38329 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+
+Loading weights:   0%|          | 0/104 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 104/104 [00:00<00:00, 7717.35it/s]
+{
+  "decision": {
+    "policy": "nemotron-decision",
+    "provider": "local-ollama",
+    "model": "nemotron-3.5-decision:8b-nvfp4",
+    "minimum_choice_probability": 0.0,
+    "available": true,
+    "fallback": {
+      "policy": "success-cascade",
+      "artifact": "runs/success-router-everyday-20261130",
+      "target": "0.90",
+      "trained_for": {
+        "small": "qwen2.5:1.5b",
+        "medium": "qwen2.5:7b"
+      },
+      "run_id": "distilbert-success-sweep-everyday-20261130",
+      "thresholds": {
+        "small": 0.821699434572453,
+        "medium": 0.7726054721082817
+      },
+      "device": "mps",
+      "available": true
+    },
+    "check": "installed model tag"
+  },
+  "frontier": {
+    "enabled": false,
+    "model": "UNCONFIGURED",
+    "endpoint_host": "api.openai.com",
+    "api_key_set": false,
+    "caps": {
+      "requests": 0,
+      "tokens": 0,
+      "usd": 0.0
+    },
+    "rates_usd_per_million": {
+      "input": 0.0,
+      "output": 0.0
+    }
+  },
+  "web": {
+    "mode": "off",
+    "searxng_url": "http://127.0.0.1:8888",
+    "max_results": 5,
+    "pages_read": 1,
+    "max_chars": 3000,
+    "available": false
+  },
+  "tiers": {
+    "small": {
+      "model": "qwen2.5:1.5b",
+      "installed": true,
+      "runtime": "native-ollama-mac",
+      "loaded_models": []
+    },
+    "medium": {
+      "model": "qwen2.5:7b",
+      "installed": true,
+      "runtime": "native-ollama-mac",
+      "loaded_models": []
+    }
+  }
+}
+{
+  "tier": "small",
+  "model": "qwen2.5:1.5b",
+  "policy": "nemotron-decision",
+  "reason": "Nemotron chose small (choice probability 0.999)",
+  "decision_model": "nemotron-3.5-decision:8b-nvfp4",
+  "outcome": "selected",
+  "fallback": null,
+  "probability_event": "choice among eligible generation tiers",
+  "probabilities": {
+    "small": 0.9987,
+    "medium": 0.0013
+  },
+  "decision_ms": 6011.3,
+  "frontier_enabled": false,
+  "web": {
+    "would_use": null,
+    "mode": "off",
+    "searxng_url": "http://127.0.0.1:8888"
+  }
+}
+route: small (qwen2.5:1.5b) via nemotron-decision in 846 ms: Nemotron chose small (choice probability 0.999)
+The product of 7 times 8 is 56.
+NAME                              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
+qwen2.5:1.5b                      65ec06548149    1.2 GB    100% GPU     4096       llamacpp    4 minutes from now
+nemotron-3.5-decision:8b-nvfp4    cc4c7d11b887    7.1 GB    100% GPU     4096       mlx         4 minutes from now
+W1222 12:04:30.526000 38324 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+
+Loading weights:   0%|          | 0/104 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 104/104 [00:00<00:00, 9761.40it/s]
+{
+  "tier": "medium",
+  "model": "qwen2.5:7b",
+  "policy": "success-cascade",
+  "reason": "P(medium correct)=0.906 >= 0.773",
+  "decision_model": "distilbert/distilbert-base-uncased:distilbert-success-sweep-everyday-20261130",
+  "outcome": "fallback_selected",
+  "fallback": "Nemotron choice probability below 1",
+  "probability_event": "specified generator answer externally scores correct",
+  "probabilities": {
+    "small": 0.8062,
+    "medium": 0.9056
+  },
+  "decision_ms": 3999.3,
+  "frontier_enabled": false,
+  "web": {
+    "would_use": null,
+    "mode": "off",
+    "searxng_url": "http://127.0.0.1:8888"
+  }
+}
