@@ -95,3 +95,31 @@ def test_legacy_template_configuration_requires_single_task_template(tmp_path):
     other = {**row, 'prompt_id': 'choice1', 'task': 'choice', 'template_fingerprint': 'choice-v2'}
     issues = _task_scoped_fixture(tmp_path, [row, other], config)['identity_issues']
     assert 'small: task-scoped templates required in freeze configuration' in issues
+
+
+def test_local_freeze_counts_parse_errors_and_requires_every_local_outcome(tmp_path):
+    from laya_gateway.day6.freeze import REQUIRED
+
+    manifest = tmp_path / 'manifest.jsonl'
+    manifest.write_text(''.join(json.dumps({'prompt_id': split, 'split': split}) + '\n'
+                                for split in ('train', 'validation', 'test')))
+    config = tmp_path / 'freeze.json'
+    results = tmp_path / 'results.jsonl'
+    tiers = ('small', 'medium')
+    metadata = dict.fromkeys(REQUIRED, 'frozen')
+    metadata.update(profile='local', model_identities={t: {'model': t, 'revision': 'v1'} for t in tiers},
+                    generation_settings={t: {'fingerprint': 'settings', 'templates': {'math': 'v1'}}
+                                         for t in tiers})
+    config.write_text(json.dumps(metadata))
+    rows = [dict(prompt_id=split, split=split, tier=tier, task='math', execution='real',
+                 outcome='parse_error', model=tier, model_revision='v1',
+                 settings_fingerprint='settings', template_fingerprint='v1')
+            for tier in tiers for split in ('train', 'validation')]
+    results.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+    complete = audit(manifest, [results], config)
+    assert complete['ready_for_test'] and complete['scored_observations']['train/small'] == 0
+    assert complete['classified_observations']['train/small'] == 1
+    rows[-1]['outcome'] = 'backend_error'
+    results.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+    incomplete = audit(manifest, [results], config)
+    assert not incomplete['ready_for_test'] and incomplete['coverage_shortfalls'] == ['validation/medium']
